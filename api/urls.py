@@ -1,0 +1,58 @@
+"""API URL routing for public and admin REST endpoints."""
+from django.urls import path
+
+from api.views import (
+    AdminCategoryDetailAPIView,
+    AdminCategoryListCreateAPIView,
+    AdminCertificationDetailAPIView,
+    AdminCertificationListCreateAPIView,
+    AdminChangePasswordAPIView,
+    AdminDashboardStatsAPIView,
+    AdminEnquiryDetailAPIView,
+    AdminEnquiryListAPIView,
+    AdminGalleryDetailAPIView,
+    AdminGalleryListCreateAPIView,
+    AdminMediaUploadAPIView,
+    AdminProductDetailAPIView,
+    AdminProductListCreateAPIView,
+    AdminProfileAPIView,
+    AdminServiceDetailAPIView,
+    AdminServiceListCreateAPIView,
+    AdminSiteContentAPIView,
+    AdminUserDetailAPIView,
+    AdminUsersListCreateAPIView,
+    PublicCategoryListAPIView,
+    PublicEnquiryCreateAPIView,
+    PublicProductDetailAPIView,
+    PublicProductListAPIView,
+    PublicSiteContentAPIView,
+)
+
+urlpatterns = [
+    # Public REST API
+    path("products/", PublicProductListAPIView.as_view(), name="api_products"),
+    path("products/<slug:slug>/", PublicProductDetailAPIView.as_view(), name="api_product_detail"),
+    path("categories/", PublicCategoryListAPIView.as_view(), name="api_categories"),
+    path("enquiries/", PublicEnquiryCreateAPIView.as_view(), name="api_enquiry_create"),
+    path("site-content/", PublicSiteContentAPIView.as_view(), name="api_site_content"),
+    # Admin REST API
+    path("admin/stats/", AdminDashboardStatsAPIView.as_view(), name="api_admin_stats"),
+    path("admin/upload/", AdminMediaUploadAPIView.as_view(), name="api_admin_upload"),
+    path("admin/profile/", AdminProfileAPIView.as_view(), name="api_admin_profile"),
+    path("admin/users/", AdminUsersListCreateAPIView.as_view(), name="api_admin_users"),
+    path("admin/users/<str:item_id>/", AdminUserDetailAPIView.as_view(), name="api_admin_user_detail"),
+    path("admin/change-password/", AdminChangePasswordAPIView.as_view(), name="api_admin_change_password"),
+    path("admin/products/", AdminProductListCreateAPIView.as_view(), name="api_admin_products"),
+    path("admin/products/<str:item_id>/", AdminProductDetailAPIView.as_view(), name="api_admin_product_detail"),
+    path("admin/categories/", AdminCategoryListCreateAPIView.as_view(), name="api_admin_categories"),
+    path("admin/categories/<str:item_id>/", AdminCategoryDetailAPIView.as_view(), name="api_admin_category_detail"),
+    path("admin/enquiries/", AdminEnquiryListAPIView.as_view(), name="api_admin_enquiries"),
+    path("admin/enquiries/<str:item_id>/", AdminEnquiryDetailAPIView.as_view(), name="api_admin_enquiry_detail"),
+    path("admin/content/", AdminSiteContentAPIView.as_view(), name="api_admin_content"),
+    path("admin/services/", AdminServiceListCreateAPIView.as_view(), name="api_admin_services"),
+    path("admin/services/<str:item_id>/", AdminServiceDetailAPIView.as_view(), name="api_admin_service_detail"),
+    path("admin/gallery/", AdminGalleryListCreateAPIView.as_view(), name="api_admin_gallery"),
+    path("admin/gallery/<str:item_id>/", AdminGalleryDetailAPIView.as_view(), name="api_admin_gallery_detail"),
+    path("admin/certifications/", AdminCertificationListCreateAPIView.as_view(), name="api_admin_certs"),
+    path("admin/certifications/<str:item_id>/", AdminCertificationDetailAPIView.as_view(), name="api_admin_cert_detail"),
+]

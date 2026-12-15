@@ -1,0 +1,84 @@
+{% load static %}
+<footer class="gn-footer">
+  <div class="container pb-5">
+    <div class="row g-4">
+      <!-- Brand Column -->
+      <div class="col-lg-4 col-md-6">
+        <a href="{% url 'home' %}" class="d-inline-block mb-3 bg-white rounded-3 px-3 py-2 shadow-sm">
+          <img src="{{ site_company.logo_url|default:'/static/img/glovus-logo.png' }}" alt="{{ site_company.company_name|default:'Glovus Nutrasoft LLP' }}" height="44">
+        </a>
+        <p class="small mb-3" style="line-height:1.7;">
+          {{ site_company.intro_text|default:"Glovus Nutrasoft LLP is a WHO-GMP & ISO certified pharmaceutical and nutraceutical manufacturer in Ahmedabad, India, serving global healthcare partners since 2015."|truncatechars:195 }}
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <a href="{{ site_company.social_links.linkedin|default:'https://www.linkedin.com' }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-circle" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          <a href="{{ site_company.social_links.facebook|default:'https://www.facebook.com/share/1FXU1i4LVv/' }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-circle" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+          <a href="{{ site_company.social_links.instagram|default:'https://www.instagram.com/glovus_nutrasoft/?utm_source=ig_web_button_share_sheet' }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-circle" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="{{ whatsapp_default_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-circle" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-lg-2 col-md-6">
+        <h6>Quick Links</h6>
+        <ul class="list-unstyled d-grid gap-2 mb-0">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'manufacturing' %}">Manufacturing Services</a></li>
+          <li><a href="{% url 'infrastructure' %}">Infrastructure</a></li>
+          <li><a href="{% url 'quality' %}">Quality &amp; Certifications</a></li>
+          <li><a href="{% url 'contact' %}">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <!-- Product Categories -->
+      <div class="col-lg-3 col-md-6">
+        <h6>Product Categories</h6>
+        <ul class="list-unstyled d-grid gap-2 mb-0">
+          {% for cat in nav_categories %}
+          <li><a href="{% url 'products' %}?category={{ cat.slug }}">{{ cat.name }}</a></li>
+          {% endfor %}
+          <li class="pt-1">
+            <a href="{% url 'download_catalogue_pdf' %}" class="text-gold fw-semibold">
+              <i class="bi bi-file-earmark-arrow-down me-1"></i>Download Full Catalogue (PDF)
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="col-lg-3 col-md-6">
+        <h6>Contact Us</h6>
+        <ul class="list-unstyled d-grid gap-2 small mb-0">
+          <li class="d-flex gap-2">
+            <i class="bi bi-geo-alt-fill text-gold mt-1"></i>
+            <span>{{ site_company.address|default:"Plant: 11, Paradise I Park, Chacharvadi Vasna, Ahmedabad (Guj.) 382213, India" }}</span>
+          </li>
+          <li class="d-flex gap-2">
+            <i class="bi bi-telephone-fill text-gold mt-1"></i>
+            <a href="tel:{{ site_company.phone|default:'+919016209471'|cut:' ' }}">{{ site_company.phone|default:"+91 9016209471" }}</a>
+          </li>
+          <li class="d-flex gap-2">
+            <i class="bi bi-envelope-fill text-gold mt-1"></i>
+            <a href="mailto:{{ site_company.email|default:'info.glovusnutrasoft@gmail.com' }}">{{ site_company.email|default:"info.glovusnutrasoft@gmail.com" }}</a>
+          </li>
+          <li class="d-flex gap-2">
+            <i class="bi bi-globe text-gold mt-1"></i>
+            <span>{{ site_company.website|default:"www.glovusnutrasoft.com" }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom py-3">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+      <div>&copy; {% now "Y" %} {{ site_company.footer_copyright|default:"Glovus Nutrasoft LLP. All rights reserved." }}</div>
+      <div class="d-flex gap-3">
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        <a href="{% url 'terms' %}">Terms &amp; Conditions</a>
+        <a href="{% url 'dashboard_overview' %}">Admin Portal</a>
+      </div>
+    </div>
+  </div>
+</footer>

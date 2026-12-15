@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero page-hero-themed page-hero-manufacturing">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Manufacturing Services</li>
+      </ol>
+    </nav>
+    <h1 class="display-5 mb-2">Manufacturing Services</h1>
+    <p class="text-white-50 mb-0" style="max-width:680px;">
+      Flexible, confidential, and export-ready pharmaceutical &amp; nutraceutical manufacturing partnerships tailored to your brand roadmap.
+    </p>
+  </div>
+</section>
+
+<section class="section-pad bg-light-surface">
+  <div class="container">
+    <div class="d-grid gap-5">
+      {% for svc in services %}
+      <div id="{{ svc.slug }}" class="bg-white rounded-4 border shadow-sm overflow-hidden" data-aos="fade-up">
+        <div class="row g-0 align-items-center">
+          <div class="col-lg-5 {% if forloop.counter|divisibleby:2 %}order-lg-2{% endif %}">
+            <div class="img-zoom-wrap" style="min-height: 320px; height: 100%;">
+              <img src="{{ svc.image_url|default:'/static/img/infra-machinery.jpg' }}" alt="{{ svc.title }}" loading="lazy">
+            </div>
+          </div>
+          <div class="col-lg-7 p-4 p-lg-5 {% if forloop.counter|divisibleby:2 %}order-lg-1{% endif %}">
+            <div class="d-inline-flex align-items-center gap-2 mb-3">
+              <span class="service-icon-box" style="width:44px;height:44px;font-size:1.2rem;">
+                <i class="bi {{ svc.icon|default:'bi-gear' }}"></i>
+              </span>
+              <span class="section-eyebrow mb-0">Service 0{{ forloop.counter }}</span>
+            </div>
+            <h2 class="h3 fw-bold text-navy mb-3">{{ svc.title }}</h2>
+            <p class="text-secondary mb-4">{{ svc.full_description }}</p>
+
+            {% if svc.highlights %}
+            <ul class="list-unstyled d-grid gap-2 mb-4">
+              {% for h in svc.highlights %}
+              <li class="d-flex align-items-start gap-2 small">
+                <i class="bi bi-check-circle-fill text-gold mt-1"></i>
+                <span>{{ h }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button"
+                      class="btn btn-gn-gold"
+                      data-bs-toggle="modal"
+                      data-bs-target="#quoteEnquiryModal"
+                      data-service="{{ svc.title }}">
+                <i class="bi bi-send me-1"></i>Enquire for {{ svc.title }}
+              </button>
+              <a href="{% url 'contact' %}?service={{ svc.title|urlencode }}" class="btn btn-gn-navy">
+                Contact Team
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% include "partials/global_partners_section.html" %}
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero page-hero-themed page-hero-about">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">About Us</li>
+      </ol>
+    </nav>
+    <h1 class="display-5 mb-2">About {{ site_company.company_name|default:"Glovus Nutrasoft LLP" }}</h1>
+    <p class="text-white-50 mb-0" style="max-width:650px;">
+      Trusted pharmaceutical &amp; nutraceutical manufacturing excellence from Ahmedabad, India to global healthcare markets since 2015.
+    </p>
+  </div>
+</section>
+
+<!-- Company Introduction & History -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="section-eyebrow">Who We Are</span>
+        <h2 class="section-title mb-3">A Decade-Plus of Formulation &amp; Encapsulation Precision</h2>
+        <div class="gold-divider mb-4"></div>
+        <p class="text-secondary mb-3">{{ site_company.intro_text }}</p>
+        <p class="text-muted mb-4">{{ about.history }}</p>
+        {% if site_company.founder_name %}
+        <div class="d-inline-flex align-items-center gap-3 p-3 px-4 rounded-3 bg-light-surface border mb-4">
+          <div class="service-icon-box flex-shrink-0" style="width:46px;height:46px;font-size:1.3rem;">
+            <i class="bi bi-person-badge"></i>
+          </div>
+          <div>
+            <div class="small text-gold fw-bold text-uppercase">{{ site_company.founder_role|default:"Founder" }}</div>
+            <div class="fw-bold text-navy fs-6">{{ site_company.founder_name }}</div>
+          </div>
+        </div>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'manufacturing' %}" class="btn btn-gn-navy">Our Manufacturing Services</a>
+          <a href="{% url 'contact' %}" class="btn btn-gn-gold">Partner With Us</a>
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="rounded-4 overflow-hidden shadow-lg">
+          <img src="{{ about.image_url|default:'/static/img/about-rnd.jpg' }}" alt="Glovus Nutrasoft R&D Team" class="img-fluid w-100" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Vision & Mission -->
+<section class="section-pad bg-light-surface">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6" data-aos="fade-up">
+        <div class="gn-card p-4 p-lg-5">
+          <div class="service-icon-box mb-3"><i class="bi bi-eye"></i></div>
+          <h3 class="fw-bold mb-3">Our Vision</h3>
+          <p class="text-secondary mb-0">{{ about.vision }}</p>
+        </div>
+      </div>
+      <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="gn-card p-4 p-lg-5">
+          <div class="service-icon-box mb-3"><i class="bi bi-bullseye"></i></div>
+          <h3 class="fw-bold mb-3">Our Mission</h3>
+          <p class="text-secondary mb-0">{{ about.mission }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Values -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:640px;">
+      <span class="section-eyebrow">Guiding Principles</span>
+      <h2 class="section-title">Our Core Values</h2>
+      <div class="gold-divider mx-auto mt-3"></div>
+    </div>
+    <div class="row g-4">
+      {% for val in about.core_values %}
+      <div class="col-md-6 col-lg-3" data-aos="fade-up">
+        <div class="gn-card p-4 text-center">
+          <div class="service-icon-box mx-auto mb-3"><i class="bi bi-gem"></i></div>
+          <h5 class="fw-bold mb-2">{{ val.title }}</h5>
+          <p class="text-muted small mb-0">{{ val.text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Verified Statistics -->
+<section class="stats-band">
+  <div class="container">
+    <div class="row g-4">
+      {% for stat in statistics %}
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <i class="bi {{ stat.icon|default:'bi-award' }} fs-2 text-white-50 mb-2 d-block"></i>
+          <div class="stat-number" data-counter data-target="{{ stat.value }}" data-suffix="{{ stat.suffix }}" {% if stat.key == 'year_established' %}data-year="true"{% endif %}>{{ stat.value }}{{ stat.suffix }}</div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Milestones & Infrastructure Overview -->
+<section class="section-pad bg-light-surface">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="section-eyebrow">Growth Journey</span>
+        <h2 class="section-title mb-4">Company Milestones</h2>
+        <div class="mt-4">
+          {% for ms in about.milestones %}
+          <div class="milestone-item">
+            <span class="badge bg-navy text-gold mb-1">{{ ms.year }}</span>
+            <h5 class="fw-bold mb-1">{{ ms.title }}</h5>
+            <p class="text-muted small mb-0">{{ ms.detail }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="gn-card overflow-hidden">
+          <img src="{{ about.facility_image_url|default:'/static/img/facility-exterior.jpg' }}" alt="Ahmedabad Plant" class="img-fluid w-100" style="max-height:300px;object-fit:cover;" loading="lazy">
+          <div class="p-4">
+            <h4 class="fw-bold mb-2">Infrastructure &amp; Quality Commitment</h4>
+            <p class="text-muted small mb-3">
+              Located at Paradise I Park, Chacharvadi Vasna, Ahmedabad, our manufacturing facility integrates dedicated softgel, tablet, hard capsule, and syrup lines with analytical QC laboratories and climate-controlled storage.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'infrastructure' %}" class="btn btn-sm btn-gn-navy">Explore Infrastructure</a>
+              <a href="{% url 'quality' %}" class="btn btn-sm btn-gn-gold">Quality Standards</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "partials/global_partners_section.html" %}
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero page-hero-themed page-hero-infrastructure">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Infrastructure</li>
+      </ol>
+    </nav>
+    <h1 class="display-5 mb-2">Manufacturing Infrastructure</h1>
+    <p class="text-white-50 mb-0" style="max-width:680px;">
+      Inside our Ahmedabad cleanroom facility: rotary encapsulation &amp; compression machinery, analytical testing laboratories, automated packaging lines, and climate-controlled storage.
+    </p>
+  </div>
+</section>
+
+<section class="section-pad bg-white">
+  <div class="container">
+    <!-- Section Pills -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+      <button type="button" class="category-filter-btn active infra-filter-btn" data-section="all">All Facilities</button>
+      {% for sec in sections %}
+      <button type="button" class="category-filter-btn infra-filter-btn" data-section="{{ sec }}">{{ sec }}</button>
+      {% endfor %}
+    </div>
+
+    <!-- Gallery Grid -->
+    <div class="row g-4" id="infraGalleryGrid">
+      {% for item in gallery_items %}
+      <div class="col-md-6 col-lg-4 infra-item" data-section="{{ item.section }}" data-aos="fade-up">
+        <div class="gallery-card">
+          <div class="img-zoom-wrap" style="height: 250px; cursor:pointer;"
+               data-bs-toggle="modal" data-bs-target="#galleryLightbox"
+               data-title="{{ item.title }}" data-caption="{{ item.caption }}" data-img="{{ item.image_url }}">
+            <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+          </div>
+          <div class="p-4">
+            <span class="badge-category mb-2 d-inline-block">{{ item.section }}</span>
+            <h5 class="fw-bold mb-2">{{ item.title }}</h5>
+            <p class="text-muted small mb-0">{{ item.caption }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div class="modal fade" id="galleryLightbox" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 overflow-hidden">
+      <div class="modal-header bg-navy text-white border-0">
+        <h6 class="modal-title text-white mb-0" id="lightboxTitle"></h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0 bg-dark text-center">
+        <img id="lightboxImage" src="" alt="" class="img-fluid w-100" style="max-height:70vh;object-fit:contain;">
+      </div>
+      <div class="modal-footer bg-light justify-content-start">
+        <small id="lightboxCaption" class="text-muted"></small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btns = document.querySelectorAll(".infra-filter-btn");
+  const items = document.querySelectorAll(".infra-item");
+  btns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      btns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const sec = btn.dataset.section;
+      items.forEach((el) => {
+        el.classList.toggle("d-none", sec !== "all" && el.dataset.section !== sec);
+      });
+    });
+  });
+
+  const modal = document.getElementById("galleryLightbox");
+  if (modal) {
+    modal.addEventListener("show.bs.modal", (e) => {
+      const t = e.relatedTarget;
+      document.getElementById("lightboxTitle").textContent = t.dataset.title || "";
+      document.getElementById("lightboxCaption").textContent = t.dataset.caption || "";
+      document.getElementById("lightboxImage").src = t.dataset.img || "";
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends "dashboard/base_admin.html" %}
+{% block admin_heading %}Manufacturing Gallery{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="admin-card p-4">
+      <h5 class="fw-bold text-navy mb-3">Upload Gallery Photo</h5>
+      <form id="galleryForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Title *</label>
+          <input type="text" id="galTitle" class="form-control" required placeholder="e.g., Softgel Tumbling Dryers">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Facility Section *</label>
+          <select id="galSection" class="form-select">
+            <option value="Facility">Manufacturing Facility</option>
+            <option value="Machinery">Production Machinery</option>
+            <option value="Laboratory">Laboratory</option>
+            <option value="Quality Testing">Quality Testing</option>
+            <option value="Packaging">Packaging</option>
+            <option value="Storage">Storage</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Caption</label>
+          <textarea id="galCaption" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Display Order</label>
+          <input type="number" id="galOrder" class="form-control" value="10" min="0">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Photo / SVG Upload *</label>
+          <input type="file" id="galFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-gn-gold w-100">Upload &amp; Add to Gallery</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="admin-card p-4">
+      <h5 class="fw-bold text-navy mb-3">Active Gallery Images</h5>
+      <div class="row g-3">
+        {% for item in gallery_items %}
+        <div class="col-md-6">
+          <div class="border rounded-3 overflow-hidden h-100 d-flex flex-column">
+            <img src="{{ item.image_url }}" alt="{{ item.title }}" class="w-100" style="height:160px;object-fit:cover;">
+            <div class="p-3 d-flex justify-content-between align-items-start gap-2 flex-grow-1">
+              <div>
+                <span class="badge-category mb-1 d-inline-block">{{ item.section }}</span>
+                <div class="fw-semibold small">{{ item.title }}</div>
+                <small class="text-muted d-block">{{ item.caption|truncatechars:65 }}</small>
+              </div>
+              <div class="admin-action-group flex-shrink-0">
+                <button type="button" class="btn btn-sm btn-outline-primary admin-action-btn btn-edit-gal" data-id="{{ item.id }}" title="Edit Gallery Item">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger admin-action-btn" onclick="deleteGalleryItem('{{ item.id }}')" title="Delete Gallery Item">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Gallery Modal -->
+<div class="modal fade" id="editGalleryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title text-white">Edit Gallery Item</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="editGalleryForm" class="modal-body p-4">
+        <input type="hidden" id="editGalId">
+        <input type="hidden" id="editGalImgUrl">
+        <input type="hidden" id="editGalImgPubId">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Title *</label>
+          <input type="text" id="editGalTitle" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Facility Section *</label>
+          <select id="editGalSection" class="form-select">
+            <option value="Facility">Facility</option>
+            <option value="Machinery">Machinery</option>
+            <option value="Laboratory">Laboratory</option>
+            <option value="Quality Testing">Quality Testing</option>
+            <option value="Packaging">Packaging</option>
+            <option value="Storage">Storage</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Caption</label>
+          <textarea id="editGalCaption" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Display Order</label>
+            <input type="number" id="editGalOrder" class="form-control" min="0">
+          </div>
+          <div class="col-6 d-flex align-items-end">
+            <div class="form-check mb-2">
+              <input type="checkbox" id="editGalActive" class="form-check-input">
+              <label class="form-check-label small" for="editGalActive">Visible on website</label>
+            </div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Replace Image / SVG (Optional)</label>
+          <div class="mb-2"><img id="editGalPreview" src="" alt="" class="rounded border" style="max-height:58px;"></div>
+          <input type="file" id="editGalFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gn-gold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const editGalModal = new bootstrap.Modal(document.getElementById("editGalleryModal"));
+
+document.getElementById("galleryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const up = await uploadAdminMedia(document.getElementById("galFile"), "gallery");
+    const res = await fetch("/api/admin/gallery/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify({
+        title: document.getElementById("galTitle").value.trim(),
+        section: document.getElementById("galSection").value,
+        caption: document.getElementById("galCaption").value.trim(),
+        display_order: parseInt(document.getElementById("galOrder").value || "10", 10),
+        image_url: up.url,
+        image_public_id: up.public_id,
+      }),
+    });
+    if (!res.ok) throw new Error("Failed to add gallery item.");
+    showAdminToast("Gallery image uploaded.");
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+document.querySelectorAll(".btn-edit-gal").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const res = await fetch("/api/admin/gallery/");
+    const data = await res.json();
+    const item = (data.items || []).find((g) => g.id === btn.dataset.id);
+    if (!item) return;
+    document.getElementById("editGalId").value = item.id;
+    document.getElementById("editGalTitle").value = item.title || "";
+    document.getElementById("editGalSection").value = item.section || "Facility";
+    document.getElementById("editGalCaption").value = item.caption || "";
+    document.getElementById("editGalOrder").value = item.display_order ?? 10;
+    document.getElementById("editGalActive").checked = item.is_active !== false;
+    document.getElementById("editGalImgUrl").value = item.image_url || "";
+    document.getElementById("editGalPreview").src = item.image_url || "";
+    document.getElementById("editGalImgPubId").value = item.image_public_id || "";
+    document.getElementById("editGalFile").value = "";
+    editGalModal.show();
+  });
+});
+
+document.getElementById("editGalleryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const id = document.getElementById("editGalId").value;
+    let imageUrl = document.getElementById("editGalImgUrl").value;
+    let imagePublicId = document.getElementById("editGalImgPubId").value;
+    const f = document.getElementById("editGalFile");
+    if (f.files.length > 0) {
+      const up = await uploadAdminMedia(f, "gallery");
+      imageUrl = up.url;
+      imagePublicId = up.public_id;
+    }
+    const res = await fetch(`/api/admin/gallery/${id}/`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify({
+        title: document.getElementById("editGalTitle").value.trim(),
+        section: document.getElementById("editGalSection").value,
+        caption: document.getElementById("editGalCaption").value.trim(),
+        display_order: parseInt(document.getElementById("editGalOrder").value || "10", 10),
+        is_active: document.getElementById("editGalActive").checked,
+        image_url: imageUrl,
+        image_public_id: imagePublicId,
+      }),
+    });
+    if (!res.ok) throw new Error("Failed to update gallery item.");
+    showAdminToast("Gallery item updated.");
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+async function deleteGalleryItem(id) {
+  if (!confirm("Remove this gallery image?")) return;
+  const res = await fetch(`/api/admin/gallery/${id}/`, {
+    method: "DELETE",
+    headers: { "X-CSRFToken": adminCsrf() },
+  });
+  if (res.ok) {
+    showAdminToast("Gallery item removed.");
+    setTimeout(() => window.location.reload(), 450);
+  }
+}
+</script>
+{% endblock %}

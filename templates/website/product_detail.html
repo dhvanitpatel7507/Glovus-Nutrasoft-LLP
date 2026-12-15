@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero page-hero-themed page-hero-products py-4">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0 small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'products' %}">Products</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'products' %}?category={{ product.category_slug }}">{{ product.category_name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5" data-aos="fade-right">
+        <div class="rounded-4 overflow-hidden border shadow-sm bg-light-surface">
+          <img src="{{ product.image_url|default:'/static/img/cat-softgel.jpg' }}" alt="{{ product.name }}" class="img-fluid w-100" style="max-height:420px;object-fit:cover;">
+        </div>
+      </div>
+
+      <div class="col-lg-7" data-aos="fade-left">
+        <span class="badge-category mb-3 d-inline-block">{{ product.category_name }}</span>
+        <h1 class="h2 fw-bold text-navy mb-3">{{ product.name }}</h1>
+        <div class="gold-divider mb-4"></div>
+
+        <p class="text-secondary fs-6 mb-4">{{ product.description }}</p>
+
+        <div class="bg-light-surface p-4 rounded-4 border mb-4">
+          <h6 class="fw-bold text-navy mb-2"><i class="bi bi-capsule-pill text-gold me-2"></i>Composition &amp; Formulation</h6>
+          <p class="mb-3 small text-secondary">{{ product.composition|default:"As per client-approved specification." }}</p>
+
+          <h6 class="fw-bold text-navy mb-2"><i class="bi bi-box-seam text-gold me-2"></i>Packaging Information</h6>
+          <p class="mb-0 small text-secondary">{{ product.packaging_info|default:"Customizable export and domestic packaging." }}</p>
+        </div>
+
+        {% if product.specifications %}
+        <h5 class="fw-bold text-navy mb-3">Technical &amp; Manufacturing Specifications</h5>
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle mb-0">
+            <tbody>
+              {% for k, v in product.specifications.items %}
+              <tr>
+                <th class="bg-light-surface text-navy w-40">{{ k }}</th>
+                <td>{{ v }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-3">
+          <button type="button"
+                  class="btn btn-gn-gold btn-lg"
+                  data-bs-toggle="modal"
+                  data-bs-target="#quoteEnquiryModal"
+                  data-product="{{ product.name }}">
+            <i class="bi bi-send-fill me-2"></i>Enquire About This Product
+          </button>
+          <a href="{% url 'contact' %}?product={{ product.name|urlencode }}" class="btn btn-gn-navy btn-lg">
+            Full Enquiry Form
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if related_products %}
+    <hr class="my-5">
+    <h3 class="fw-bold text-navy mb-4">Related Formulations &amp; Dosage Forms</h3>
+    <div class="row g-4">
+      {% for rel in related_products %}
+      <div class="col-md-4">
+        <div class="gn-card d-flex flex-column">
+          <div class="img-zoom-wrap" style="height:200px;">
+            <img src="{{ rel.image_url|default:'/static/img/cat-softgel.jpg' }}" alt="{{ rel.name }}" loading="lazy">
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <span class="badge-category align-self-start mb-2">{{ rel.category_name }}</span>
+            <h6 class="fw-bold mb-2">{{ rel.name }}</h6>
+            <a href="{% url 'product_detail' rel.slug %}" class="mt-auto fw-semibold text-navy text-decoration-none small">
+              View Details <i class="bi bi-arrow-right ms-1 text-gold"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

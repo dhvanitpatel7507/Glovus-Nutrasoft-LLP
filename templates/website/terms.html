@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="display-5 mb-2">{{ site_legal.terms_title|default:"Terms & Conditions" }}</h1>
+    <p class="text-white-50 mb-0">{{ site_legal.terms_subtitle|default:"Terms governing use of the Glovus Nutrasoft LLP corporate portal." }}</p>
+  </div>
+</section>
+<section class="section-pad bg-white">
+  <div class="container" style="max-width:860px;">
+    {% for sec in site_legal.terms_sections %}
+      <h4 class="fw-bold {% if not forloop.first %}mt-4 {% endif %}mb-3">{{ sec.heading }}</h4>
+      <p class="text-secondary">{{ sec.body }}</p>
+    {% empty %}
+      <h4 class="fw-bold mb-3">1. B2B Manufacturing Scope</h4>
+      <p class="text-secondary">Information on this website describes contract, white-label, and third-party manufacturing capabilities offered by Glovus Nutrasoft LLP.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

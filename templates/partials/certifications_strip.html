@@ -1,0 +1,50 @@
+<div class="cert-marquee mb-4" aria-label="Verified Certifications Showcase">
+  <div class="cert-marquee-track">
+    <div class="cert-marquee-group">
+      {% for cert in certifications %}
+        {% if cert.document_url %}
+        <a href="{{ cert.document_url }}" target="_blank" rel="noopener" class="cert-strip-card text-decoration-none" title="View {{ cert.title }} Certificate (PDF)">
+          {% if cert.badge_image_url %}
+          <img src="{{ cert.badge_image_url }}" alt="{{ cert.title }}" class="cert-strip-img" loading="lazy">
+          {% else %}
+          <div class="cert-strip-seal"><span>{{ cert.badge_label }}</span><small>CERTIFIED</small></div>
+          {% endif %}
+          <h6 class="cert-strip-title mb-0">{{ cert.title }}</h6>
+        </a>
+        {% else %}
+        <div class="cert-strip-card">
+          {% if cert.badge_image_url %}
+          <img src="{{ cert.badge_image_url }}" alt="{{ cert.title }}" class="cert-strip-img" loading="lazy">
+          {% else %}
+          <div class="cert-strip-seal"><span>{{ cert.badge_label }}</span><small>CERTIFIED</small></div>
+          {% endif %}
+          <h6 class="cert-strip-title mb-0">{{ cert.title }}</h6>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="cert-marquee-group" aria-hidden="true">
+      {% for cert in certifications %}
+        {% if cert.document_url %}
+        <a href="{{ cert.document_url }}" target="_blank" rel="noopener" tabindex="-1" class="cert-strip-card text-decoration-none">
+          {% if cert.badge_image_url %}
+          <img src="{{ cert.badge_image_url }}" alt="" class="cert-strip-img" loading="lazy">
+          {% else %}
+          <div class="cert-strip-seal"><span>{{ cert.badge_label }}</span><small>CERTIFIED</small></div>
+          {% endif %}
+          <div class="cert-strip-title mb-0">{{ cert.title }}</div>
+        </a>
+        {% else %}
+        <div class="cert-strip-card">
+          {% if cert.badge_image_url %}
+          <img src="{{ cert.badge_image_url }}" alt="" class="cert-strip-img" loading="lazy">
+          {% else %}
+          <div class="cert-strip-seal"><span>{{ cert.badge_label }}</span><small>CERTIFIED</small></div>
+          {% endif %}
+          <div class="cert-strip-title mb-0">{{ cert.title }}</div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>

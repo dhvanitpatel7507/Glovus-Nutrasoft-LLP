@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- B. FULLSCREEN 16:9 BACKGROUND VIDEO HERO -->
+<section class="hero-section hero-video-section" id="heroVideoSection">
+  <video id="heroBgVideo"
+         class="hero-bg-video"
+         autoplay
+         muted
+         loop
+         playsinline
+         preload="auto">
+    <source src="{% static 'video/glovus-hero-bg.mp4' %}?v=20261211b" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+
+  <div class="container hero-content">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="hero-stars mb-2" aria-label="5-star certified manufacturing quality">
+          <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+        </div>
+        <div class="hero-serif-kicker mb-2">{{ site_hero.eyebrow|default:"WHO-GMP, ISO 22000:2018 & HACCP Certified" }}</div>
+        <h1 class="hero-headline mb-3">
+          {{ site_hero.headline|default:"Specializing in Softgel Capsule Manufacturing" }}
+        </h1>
+        <p class="hero-subtext mb-4">
+          {{ site_hero.subtext|default:"Your Trusted Partner in Pharmaceutical & Nutraceutical Manufacturing across 500+ formulations since 2015." }}
+        </p>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <a href="{% url 'about' %}" class="btn btn-hero-pill">About Us</a>
+          <a href="{{ site_hero.primary_cta_url|default:'/products/' }}" class="btn btn-gn-outline-light rounded-pill px-4">
+            {{ site_hero.primary_cta_label|default:"Explore Our Products" }} <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-video-controls" aria-label="Background video controls">
+    <button type="button" id="heroVideoMuteBtn" class="btn-hero-video-ctrl" title="Toggle video sound" aria-label="Unmute background video">
+      <i class="bi bi-volume-mute-fill"></i>
+      <span>Sound Off</span>
+    </button>
+    <button type="button" id="heroVideoPlayBtn" class="btn-hero-video-ctrl" title="Pause or play video" aria-label="Pause background video">
+      <i class="bi bi-pause-fill"></i>
+    </button>
+  </div>
+</section>
+
+<!-- C. COMPANY INTRODUCTION -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="position-relative rounded-4 overflow-hidden shadow-lg">
+          <img src="{{ site_about.facility_image_url|default:'/static/img/facility-exterior.jpg' }}"
+               alt="Glovus Nutrasoft LLP Manufacturing Facility" class="img-fluid w-100" style="min-height: 360px; object-fit: cover;">
+          <div class="position-absolute bottom-0 start-0 m-3 px-3 py-2 bg-navy text-white rounded-3 shadow-sm border border-warning border-opacity-50">
+            <span class="fw-bold text-gold">Est. 2015</span> &bull; Ahmedabad, Gujarat, India
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <span class="section-eyebrow">Corporate Overview</span>
+        <h2 class="section-title mb-3">{{ site_company.intro_title|default:"About Glovus Nutrasoft LLP" }}</h2>
+        <div class="gold-divider mb-4"></div>
+        <p class="text-secondary fs-6 mb-3">
+          {{ site_company.intro_text }}
+        </p>
+        <p class="text-muted mb-4">
+          {{ site_company.intro_subtext|default:"Quality, innovation and customer satisfaction are at the heart of everything we do." }}
+        </p>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-light-surface border">
+              <i class="bi bi-shield-check fs-3 text-gold"></i>
+              <div>
+                <div class="fw-bold text-navy">WHO-GMP &amp; ISO</div>
+                <small class="text-muted">Quality Aligned Systems</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-light-surface border">
+              <i class="bi bi-globe2 fs-3 text-gold"></i>
+              <div>
+                <div class="fw-bold text-navy">Global Exports</div>
+                <small class="text-muted">Serving 8+ Countries</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="{% url 'about' %}" class="btn btn-gn-navy">
+          Discover Our Story <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- D. MANUFACTURING CAPABILITIES -->
+<section class="section-pad bg-light-surface">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 680px;" data-aos="fade-up">
+      <span class="section-eyebrow">Manufacturing Capabilities</span>
+      <h2 class="section-title">End-to-End Contract &amp; Brand Manufacturing</h2>
+      <div class="gold-divider mx-auto mt-3"></div>
+    </div>
+
+    <div class="row g-4">
+      {% for svc in home_services %}
+      <div class="col-md-6 col-xl-3" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+        <div class="gn-card p-4 d-flex flex-column">
+          <div class="service-icon-box mb-4">
+            <i class="bi {{ svc.icon|default:'bi-gear-wide-connected' }}"></i>
+          </div>
+          <h5 class="fw-bold mb-2">{{ svc.title }}</h5>
+          <p class="text-muted small flex-grow-1 mb-4">{{ svc.short_description }}</p>
+          <a href="{% url 'manufacturing' %}#{{ svc.slug }}" class="fw-semibold text-navy text-decoration-none d-inline-flex align-items-center">
+            Learn More <i class="bi bi-arrow-right ms-2 text-gold"></i>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- E. PRODUCT CATEGORIES -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3" data-aos="fade-up">
+      <div>
+        <span class="section-eyebrow">Dosage Forms &amp; Portfolio</span>
+        <h2 class="section-title mb-0">Manufacturing Sections &amp; Product Categories</h2>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'download_catalogue_pdf' %}" class="btn btn-gn-gold">
+          <i class="bi bi-file-earmark-arrow-down-fill me-1"></i>Download Catalogue PDF
+        </a>
+        <a href="{% url 'products' %}" class="btn btn-gn-navy">
+          View Full Catalogue <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      {% for cat in categories %}
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{% widthratio forloop.counter0 1 60 %}">
+        <div class="gn-card d-flex flex-column">
+          <div class="img-zoom-wrap" style="height: 230px;">
+            <img src="{{ cat.image_url|default:'/static/img/cat-softgel.jpg' }}" alt="{{ cat.name }}" loading="lazy">
+          </div>
+          <div class="p-4 d-flex flex-column flex-grow-1">
+            <h5 class="fw-bold mb-2">{{ cat.name }}</h5>
+            <p class="text-muted small flex-grow-1 mb-3">{{ cat.description }}</p>
+            <a href="{% url 'products' %}?category={{ cat.slug }}" class="fw-semibold text-navy text-decoration-none d-inline-flex align-items-center">
+              Explore {{ cat.name }} <i class="bi bi-chevron-right ms-1 text-gold"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- F. COMPANY STATISTICS -->
+<section class="stats-band">
+  <div class="container">
+    <div class="row g-4">
+      {% for stat in statistics %}
+      <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="{{ forloop.counter0 }}00">
+        <div class="stat-card">
+          <i class="bi {{ stat.icon|default:'bi-award' }} fs-2 text-white-50 mb-2 d-block"></i>
+          <div class="stat-number"
+               data-counter
+               data-target="{{ stat.value }}"
+               data-suffix="{{ stat.suffix }}"
+               {% if stat.key == 'year_established' %}data-year="true"{% endif %}>
+            {{ stat.value }}{{ stat.suffix }}
+          </div>
+          <div class="stat-label">{{ stat.label }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- G. WHY CHOOSE US -->
+<section class="section-pad bg-light-surface">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 680px;" data-aos="fade-up">
+      <span class="section-eyebrow">Why Partner With Glovus</span>
+      <h2 class="section-title">Built for Consistency, Scale &amp; Global Trust</h2>
+      <div class="gold-divider mx-auto mt-3"></div>
+    </div>
+
+    <div class="row g-4">
+      {% for item in why_choose_items %}
+      <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{% widthratio forloop.counter0 1 60 %}">
+        <div class="gn-card p-4">
+          <div class="d-flex align-items-start gap-3">
+            <div class="service-icon-box flex-shrink-0" style="width:48px;height:48px;font-size:1.25rem;">
+              <i class="bi {{ item.icon|default:'bi-check2-circle' }}"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold mb-2">{{ item.title }}</h5>
+              <p class="text-muted small mb-0">{{ item.description }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- H. QUALITY & CERTIFICATIONS -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 720px;" data-aos="fade-up">
+      <span class="section-eyebrow">Quality &amp; Compliance</span>
+      <h2 class="section-title mb-3">Our Certifications</h2>
+      <div class="gold-divider mx-auto mb-3"></div>
+      <p class="text-secondary mb-0">
+        Every production batch at Glovus Nutrasoft LLP follows structured quality assurance—from raw material verification to in-process checks and finished product release.
+      </p>
+    </div>
+
+    {% include "partials/certifications_strip.html" %}
+
+    <div class="text-center" data-aos="fade-up">
+      <a href="{% url 'quality' %}" class="btn btn-gn-navy">
+        Quality Assurance Details <i class="bi bi-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% include "partials/global_partners_section.html" %}
+
+<!-- I. MANUFACTURING GALLERY -->
+<section class="section-pad bg-light-surface">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3" data-aos="fade-up">
+      <div>
+        <span class="section-eyebrow">Facility &amp; Operations</span>
+        <h2 class="section-title mb-0">Manufacturing &amp; Laboratory Gallery</h2>
+      </div>
+      <a href="{% url 'infrastructure' %}" class="btn btn-gn-navy">
+        Explore Infrastructure <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for item in gallery_items %}
+      <div class="col-md-6 col-lg-4" data-aos="fade-up">
+        <div class="gallery-card">
+          <div class="img-zoom-wrap" style="height: 220px;">
+            <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+          </div>
+          <div class="p-3 px-4">
+            <span class="badge-category mb-2 d-inline-block">{{ item.section }}</span>
+            <h6 class="fw-bold mb-1">{{ item.title }}</h6>
+            <p class="text-muted small mb-0">{{ item.caption }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- J. CALL TO ACTION -->
+<section class="cta-band text-center">
+  <div class="container" data-aos="zoom-in">
+    <span class="badge bg-transparent border border-warning text-warning mb-3 px-3 py-2 text-uppercase">Start Your Partnership</span>
+    <h2 class="display-6 fw-bold text-white mb-3">{{ site_hero.cta_headline|default:"LET'S BUILD YOUR BRAND TOGETHER." }}</h2>
+    <p class="text-white-50 mx-auto mb-4" style="max-width: 640px;">
+      {{ site_hero.cta_subtext|default:"Partner with Glovus Nutrasoft LLP for White Label, Private Label, and Third-Party Pharmaceutical & Nutraceutical Manufacturing." }}
+    </p>
+    <div class="d-flex justify-content-center flex-wrap gap-3">
+      <a href="{% url 'contact' %}" class="btn btn-gn-gold btn-lg">
+        <i class="bi bi-telephone-outbound me-2"></i>Contact Our Team
+      </a>
+      <a href="{{ whatsapp_default_url }}" target="_blank" rel="noopener" class="btn btn-gn-outline-light btn-lg">
+        <i class="bi bi-whatsapp me-2"></i>WhatsApp Enquiry
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

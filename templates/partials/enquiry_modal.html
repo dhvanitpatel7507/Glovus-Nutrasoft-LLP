@@ -1,0 +1,16 @@
+<div class="modal fade" id="quoteEnquiryModal" tabindex="-1" aria-labelledby="quoteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+      <div class="modal-header bg-navy text-white border-0 py-3 px-4">
+        <div>
+          <h5 class="modal-title text-white fw-bold mb-0" id="quoteModalLabel">Request a Manufacturing Quote</h5>
+          <small class="text-white-50">Direct business enquiry with Glovus Nutrasoft LLP</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        {% include "partials/partner_wizard.html" with wizard_id="quoteModalWizard" form_id="quickQuoteForm" source_value="quote_wizard_modal" wizard_services=nav_services wizard_categories=nav_categories wizard_products=nav_products submit_label="Submit Quote Request" in_modal=True %}
+      </div>
+    </div>
+  </div>
+</div>

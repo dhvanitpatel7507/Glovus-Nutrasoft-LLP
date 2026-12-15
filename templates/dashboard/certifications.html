@@ -1,0 +1,284 @@
+{% extends "dashboard/base_admin.html" %}
+{% block admin_heading %}Quality Certifications{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="admin-card p-4">
+      <h5 class="fw-bold text-navy mb-3">Add Verified Certificate</h5>
+      <form id="certForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Certification Title *</label>
+          <input type="text" id="certTitle" class="form-control" required placeholder="e.g., WHO-GMP Certified">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Issuing Authority</label>
+          <input type="text" id="certAuthority" class="form-control" placeholder="Issuing regulatory / standards body">
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-8">
+            <label class="form-label small fw-semibold">Seal Label</label>
+            <input type="text" id="certBadge" class="form-control" placeholder="e.g., WHO-GMP">
+          </div>
+          <div class="col-4">
+            <label class="form-label small fw-semibold">Order</label>
+            <input type="number" id="certOrder" class="form-control" value="10" min="0">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          <textarea id="certDesc" rows="3" class="form-control"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Badge Seal Image (SVG / PNG / JPG / WEBP, Optional)</label>
+          <input type="file" id="certBadgeFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Verified Certificate Document (PDF / Image / SVG)</label>
+          <input type="file" id="certFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.svg" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-gn-gold w-100">Save Certification</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="admin-card p-4">
+      <h5 class="fw-bold text-navy mb-3">Registered Certifications</h5>
+      <div class="d-grid gap-3">
+        {% for cert in certifications %}
+        <div class="p-3 border rounded-3 d-flex justify-content-between align-items-start gap-3">
+          <div class="d-flex gap-3 align-items-start">
+            {% if cert.badge_image_url %}
+            <img src="{{ cert.badge_image_url }}" alt="{{ cert.title }}" style="width:62px;height:62px;object-fit:contain;">
+            {% endif %}
+            <div>
+              <span class="badge bg-navy text-gold mb-1">{{ cert.badge_label }}</span>
+              {% if not cert.is_verified %}<span class="badge bg-secondary ms-1">Hidden</span>{% endif %}
+              <h6 class="fw-bold mb-1">{{ cert.title }}</h6>
+              <div class="small text-muted mb-2">{{ cert.description }}</div>
+              {% if cert.document_url %}
+              <a href="{{ cert.document_url }}" target="_blank" class="small fw-semibold text-navy">
+                <i class="bi bi-file-earmark-check me-1"></i>Uploaded Document
+              </a>
+              {% else %}
+              <span class="small text-muted fst-italic">No certificate scan uploaded yet</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="admin-action-group flex-shrink-0">
+            <button type="button" class="btn btn-sm btn-outline-primary admin-action-btn btn-edit-cert" data-id="{{ cert.id }}" title="Edit Certification">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger admin-action-btn" onclick="deleteCert('{{ cert.id }}')" title="Delete Certification">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Certification Modal -->
+<div class="modal fade" id="editCertModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title text-white">Edit Certification</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="editCertForm" class="modal-body p-4">
+        <input type="hidden" id="editCertId">
+        <input type="hidden" id="editCertBadgeImg">
+        <input type="hidden" id="editCertBadgePub">
+        <input type="hidden" id="editCertDocUrl">
+        <input type="hidden" id="editCertDocPub">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Title *</label>
+          <input type="text" id="editCertTitle" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Issuing Authority</label>
+          <input type="text" id="editCertAuthority" class="form-control">
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Seal Label</label>
+            <input type="text" id="editCertBadge" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Order</label>
+            <input type="number" id="editCertOrder" class="form-control" min="0">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          <textarea id="editCertDesc" rows="3" class="form-control"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Badge Seal Image (SVG / PNG / JPG / WEBP, Optional)</label>
+          <div class="mb-2 d-flex align-items-center gap-2">
+            <img id="editCertBadgePreview" src="" alt="" class="rounded border p-1 d-none" style="width:56px;height:56px;object-fit:contain;">
+            <small id="editCertBadgePath" class="text-muted text-break"></small>
+          </div>
+          <input type="file" id="editCertBadgeFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Upload / Replace Verified Document (PDF / Image / SVG)</label>
+          <input type="file" id="editCertDocFile" accept=".pdf,.jpg,.jpeg,.png,.webp,.svg" class="form-control">
+        </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" id="editCertVerified" class="form-check-input">
+          <label class="form-check-label small" for="editCertVerified">Verified &amp; visible on website</label>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gn-gold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const editCertModal = new bootstrap.Modal(document.getElementById("editCertModal"));
+
+document.getElementById("certForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    let badgeImgUrl = "", badgeImgPub = "";
+    const badgeInput = document.getElementById("certBadgeFile");
+    if (badgeInput.files.length > 0) {
+      const bUp = await uploadAdminMedia(badgeInput, "certifications", false);
+      badgeImgUrl = bUp.url;
+      badgeImgPub = bUp.public_id;
+    }
+
+    let docUrl = "", docPublicId = "";
+    const fileInput = document.getElementById("certFile");
+    if (fileInput.files.length > 0) {
+      const up = await uploadAdminMedia(fileInput, "certifications", true);
+      docUrl = up.url;
+      docPublicId = up.public_id;
+    }
+
+    const res = await fetch("/api/admin/certifications/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify({
+        title: document.getElementById("certTitle").value.trim(),
+        authority: document.getElementById("certAuthority").value.trim(),
+        badge_label: document.getElementById("certBadge").value.trim(),
+        display_order: parseInt(document.getElementById("certOrder").value || "10", 10),
+        description: document.getElementById("certDesc").value.trim(),
+        badge_image_url: badgeImgUrl,
+        badge_image_public_id: badgeImgPub,
+        document_url: docUrl,
+        document_public_id: docPublicId,
+        is_verified: true,
+      }),
+    });
+    if (!res.ok) throw new Error("Unable to save certification.");
+    showAdminToast("Certification saved.");
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+document.querySelectorAll(".btn-edit-cert").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const res = await fetch("/api/admin/certifications/");
+    const data = await res.json();
+    const c = (data.items || []).find((item) => item.id === btn.dataset.id);
+    if (!c) return;
+    document.getElementById("editCertId").value = c.id;
+    document.getElementById("editCertTitle").value = c.title || "";
+    document.getElementById("editCertAuthority").value = c.authority || "";
+    document.getElementById("editCertBadge").value = c.badge_label || "";
+    document.getElementById("editCertOrder").value = c.display_order ?? 10;
+    document.getElementById("editCertDesc").value = c.description || "";
+    document.getElementById("editCertBadgeImg").value = c.badge_image_url || "";
+    const bp = document.getElementById("editCertBadgePreview");
+    const bpath = document.getElementById("editCertBadgePath");
+    if (c.badge_image_url) {
+      bp.src = c.badge_image_url;
+      bp.classList.remove("d-none");
+      bpath.textContent = c.badge_image_url;
+    } else {
+      bp.classList.add("d-none");
+      bpath.textContent = "Using text medallion";
+    }
+    document.getElementById("editCertBadgePub").value = c.badge_image_public_id || "";
+    document.getElementById("editCertDocUrl").value = c.document_url || "";
+    document.getElementById("editCertDocPub").value = c.document_public_id || "";
+    document.getElementById("editCertVerified").checked = c.is_verified !== false;
+    document.getElementById("editCertBadgeFile").value = "";
+    document.getElementById("editCertDocFile").value = "";
+    editCertModal.show();
+  });
+});
+
+document.getElementById("editCertForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const id = document.getElementById("editCertId").value;
+    let badgeImgUrl = document.getElementById("editCertBadgeImg").value;
+    let badgeImgPub = document.getElementById("editCertBadgePub").value;
+    const bf = document.getElementById("editCertBadgeFile");
+    if (bf.files.length > 0) {
+      const up = await uploadAdminMedia(bf, "certifications", false);
+      badgeImgUrl = up.url;
+      badgeImgPub = up.public_id;
+    }
+
+    let docUrl = document.getElementById("editCertDocUrl").value;
+    let docPub = document.getElementById("editCertDocPub").value;
+    const df = document.getElementById("editCertDocFile");
+    if (df.files.length > 0) {
+      const up = await uploadAdminMedia(df, "certifications", true);
+      docUrl = up.url;
+      docPub = up.public_id;
+    }
+
+    const res = await fetch(`/api/admin/certifications/${id}/`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify({
+        title: document.getElementById("editCertTitle").value.trim(),
+        authority: document.getElementById("editCertAuthority").value.trim(),
+        badge_label: document.getElementById("editCertBadge").value.trim(),
+        display_order: parseInt(document.getElementById("editCertOrder").value || "10", 10),
+        description: document.getElementById("editCertDesc").value.trim(),
+        badge_image_url: badgeImgUrl,
+        badge_image_public_id: badgeImgPub,
+        document_url: docUrl,
+        document_public_id: docPub,
+        is_verified: document.getElementById("editCertVerified").checked,
+      }),
+    });
+    if (!res.ok) throw new Error("Unable to update certification.");
+    showAdminToast("Certification updated.");
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+async function deleteCert(id) {
+  if (!confirm("Delete this certification?")) return;
+  const res = await fetch(`/api/admin/certifications/${id}/`, {
+    method: "DELETE",
+    headers: { "X-CSRFToken": adminCsrf() },
+  });
+  if (res.ok) {
+    showAdminToast("Certification removed.");
+    setTimeout(() => window.location.reload(), 450);
+  }
+}
+</script>
+{% endblock %}

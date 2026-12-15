@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title|default:"Glovus Admin Dashboard" }}</title>
+  <link rel="icon" href="{{ site_company.favicon_url|default:'/static/img/glovus-logo.png' }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}?v=20261211e" rel="stylesheet">
+  <link href="{% static 'css/admin.css' %}?v=20261211h" rel="stylesheet">
+</head>
+<body>
+  <div class="admin-shell">
+    <!-- Sidebar -->
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="p-4 border-bottom border-white border-opacity-10">
+        <a href="{% url 'dashboard_overview' %}" class="d-inline-block bg-white rounded-3 px-3 py-2 shadow-sm">
+          <img src="{{ site_company.logo_url|default:'/static/img/glovus-logo.png' }}" alt="{{ site_company.company_name|default:'Glovus Nutrasoft LLP' }}" height="38">
+        </a>
+        <div class="small text-white-50 mt-2">Manufacturing CMS &amp; CRM</div>
+      </div>
+
+      <nav class="nav flex-column py-3 flex-grow-1">
+        <a class="nav-link {% if active_nav == 'overview' %}active{% endif %}" href="{% url 'dashboard_overview' %}">
+          <i class="bi bi-speedometer2"></i>Overview
+        </a>
+        <a class="nav-link {% if active_nav == 'products' %}active{% endif %}" href="{% url 'dashboard_products' %}">
+          <i class="bi bi-capsule"></i>Products
+        </a>
+        <a class="nav-link {% if active_nav == 'categories' %}active{% endif %}" href="{% url 'dashboard_categories' %}">
+          <i class="bi bi-tags"></i>Categories
+        </a>
+        <a class="nav-link {% if active_nav == 'enquiries' %}active{% endif %}" href="{% url 'dashboard_enquiries' %}">
+          <i class="bi bi-envelope-paper"></i>
+          <span>Enquiries</span>
+          <span id="adminEnquiryBadge"
+                data-count="{{ admin_new_enquiries_count|default:0 }}"
+                class="enquiry-notif-badge {% if not admin_new_enquiries_count %}d-none{% endif %}"
+                title="New unread enquiries">
+            <span class="enquiry-pulse-dot"></span>
+            <span id="adminEnquiryCount">{{ admin_new_enquiries_count|default:0 }}</span>
+          </span>
+        </a>
+        <a class="nav-link {% if active_nav == 'content' %}active{% endif %}" href="{% url 'dashboard_content' %}">
+          <i class="bi bi-pencil-square"></i>Website Content
+        </a>
+        <a class="nav-link {% if active_nav == 'gallery' %}active{% endif %}" href="{% url 'dashboard_gallery' %}">
+          <i class="bi bi-images"></i>Gallery
+        </a>
+        <a class="nav-link {% if active_nav == 'certifications' %}active{% endif %}" href="{% url 'dashboard_certifications' %}">
+          <i class="bi bi-patch-check"></i>Certifications
+        </a>
+        <a class="nav-link {% if active_nav == 'account' %}active{% endif %}" href="{% url 'dashboard_account' %}">
+          <i class="bi bi-person-gear"></i>Admin &amp; Security
+        </a>
+      </nav>
+
+      <div class="p-3 border-top border-white border-opacity-10">
+        <a href="{% url 'home' %}" target="_blank" class="btn btn-sm btn-outline-light w-100 mb-2">
+          <i class="bi bi-box-arrow-up-right me-1"></i>View Live Website
+        </a>
+        <a href="{% url 'dashboard_logout' %}" class="btn btn-sm btn-gn-gold w-100">
+          <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <header class="admin-topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+          <button id="adminSidebarToggle" class="btn btn-sm btn-outline-secondary d-lg-none" type="button">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <h5 class="fw-bold mb-0 text-navy">{% block admin_heading %}Dashboard{% endblock %}</h5>
+        </div>
+        <div class="d-flex align-items-center gap-2 small">
+          <a id="adminTopEnquiryBtn"
+             href="{% url 'dashboard_enquiries' %}"
+             data-count="{{ admin_new_enquiries_count|default:0 }}"
+             class="admin-top-enquiry-btn {% if not admin_new_enquiries_count %}d-none{% endif %}"
+             title="View new unread customer enquiries">
+            <span class="enquiry-pulse-dot"></span>
+            <span><span id="adminTopEnquiryCount">{{ admin_new_enquiries_count|default:0 }}</span> New Enquiry</span>
+          </a>
+          <a href="{% url 'dashboard_account' %}" class="badge bg-light text-navy border px-3 py-2 text-decoration-none" title="Manage Admin Profile & Password">
+            <i class="bi bi-person-circle text-gold me-1"></i>{{ admin_user.full_name|default:"Admin" }} ({{ admin_user.role }})
+          </a>
+        </div>
+      </header>
+
+      <div class="p-3 p-lg-4 flex-grow-1">
+        {% if messages %}
+          {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+
+        {% block admin_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="adminToastArea" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
+  <form style="display:none">{% csrf_token %}</form>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/admin.js' %}?v=20261211f"></script>
+  {% block admin_js %}{% endblock %}
+</body>
+</html>

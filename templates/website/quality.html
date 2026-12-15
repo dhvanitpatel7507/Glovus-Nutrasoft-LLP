@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero page-hero-themed page-hero-quality">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2 small">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Quality &amp; Certifications</li>
+      </ol>
+    </nav>
+    <h1 class="display-5 mb-2">Quality Assurance &amp; Certifications</h1>
+    <p class="text-white-50 mb-0" style="max-width:680px;">
+      Structured WHO-GMP &amp; ISO quality management across raw material inspection, manufacturing IPQC, analytical lab testing, and packaging integrity.
+    </p>
+  </div>
+</section>
+
+<!-- Quality Management Overview -->
+<section class="section-pad bg-white">
+  <div class="container">
+    <div class="row align-items-center g-5 mb-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <span class="section-eyebrow">Quality Management System</span>
+        <h2 class="section-title mb-3">Every Batch Built on Documented Compliance</h2>
+        <div class="gold-divider mb-4"></div>
+        <p class="text-secondary">{{ quality_data.overview }}</p>
+      </div>
+      <div class="col-lg-6" data-aos="fade-left">
+        <div class="rounded-4 overflow-hidden shadow">
+          <img src="{{ quality_data.qc_image_url|default:'/static/img/infra-lab-qc.jpg' }}" alt="Analytical Quality Control Laboratory" class="img-fluid w-100" loading="lazy">
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Quality Stages -->
+    <div class="row g-4">
+      {% for st in quality_data.stages %}
+      <div class="col-md-6 col-lg-3" data-aos="fade-up">
+        <div class="gn-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="service-icon-box" style="width:48px;height:48px;font-size:1.3rem;">
+              <i class="bi {{ st.icon|default:'bi-shield-check' }}"></i>
+            </div>
+            <span class="fs-3 fw-bold text-gold opacity-75">{{ st.step }}</span>
+          </div>
+          <h5 class="fw-bold mb-2">{{ st.title }}</h5>
+          <p class="text-muted small mb-0">{{ st.description }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Verified Certifications -->
+<section class="section-pad bg-light-surface">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width:650px;">
+      <span class="section-eyebrow">Verified Credentials</span>
+      <h2 class="section-title">Our Certifications</h2>
+      <div class="gold-divider mx-auto mt-3"></div>
+    </div>
+
+    {% include "partials/certifications_strip.html" %}
+
+    <div class="text-center">
+      <span class="badge bg-white text-secondary border px-3 py-2 shadow-sm">
+        <i class="bi bi-shield-check text-gold me-1"></i>Click any verified certificate card above to open its PDF document
+      </span>
+    </div>
+  </div>
+</section>
+{% endblock %}

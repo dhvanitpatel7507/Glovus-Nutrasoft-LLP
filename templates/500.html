@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section-pad text-center">
+  <div class="container py-5">
+    <div class="display-1 fw-bold text-gold">500</div>
+    <h1 class="fw-bold text-navy mt-2">Temporary Server Issue</h1>
+    <p class="text-muted mx-auto mt-3" style="max-width:520px;">
+      We encountered an unexpected error while processing your request. Please try again shortly or reach our team directly.
+    </p>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <a href="{% url 'home' %}" class="btn btn-gn-navy">Return Home</a>
+      <a href="{% url 'contact' %}" class="btn btn-gn-gold">Contact Us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

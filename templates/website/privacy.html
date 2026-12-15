@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <h1 class="display-5 mb-2">{{ site_legal.privacy_title|default:"Privacy Policy" }}</h1>
+    <p class="text-white-50 mb-0">{{ site_legal.privacy_subtitle|default:"Glovus Nutrasoft LLP data handling & enquiry confidentiality." }}</p>
+  </div>
+</section>
+<section class="section-pad bg-white">
+  <div class="container" style="max-width:860px;">
+    {% for sec in site_legal.privacy_sections %}
+      <h4 class="fw-bold {% if not forloop.first %}mt-4 {% endif %}mb-3">{{ sec.heading }}</h4>
+      <p class="text-secondary">{{ sec.body }}</p>
+    {% empty %}
+      <h4 class="fw-bold mb-3">1. Information We Collect</h4>
+      <p class="text-secondary">When you submit a business enquiry, we collect your contact details solely to evaluate and respond to your manufacturing request.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

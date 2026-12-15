@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="HACCP Certified Seal">
+  <defs>
+    <linearGradient id="goldRingHaccp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8B954"/>
+      <stop offset="50%" stop-color="#D9A441"/>
+      <stop offset="100%" stop-color="#B98222"/>
+    </linearGradient>
+    <radialGradient id="navyDiscHaccp" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#113F80"/>
+      <stop offset="100%" stop-color="#062653"/>
+    </radialGradient>
+  </defs>
+  <circle cx="120" cy="120" r="112" fill="#FFFFFF" stroke="url(#goldRingHaccp)" stroke-width="8"/>
+  <circle cx="120" cy="120" r="96" fill="url(#navyDiscHaccp)"/>
+  <circle cx="120" cy="120" r="90" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <circle cx="120" cy="120" r="82" fill="none" stroke="rgba(217,164,65,0.75)" stroke-width="1.5"/>
+
+  <polygon points="120,44 122.4,50.8 129.6,50.8 123.8,55 126,61.8 120,57.6 114,61.8 116.2,55 110.4,50.8 117.6,50.8" fill="#D9A441"/>
+  <polygon points="94,54 95.8,59 101,59 96.8,62.2 98.4,67.2 94,64.1 89.6,67.2 91.2,62.2 87,59 92.2,59" fill="#FFFFFF" opacity="0.9"/>
+  <polygon points="146,54 147.8,59 153,59 148.8,62.2 150.4,67.2 146,64.1 141.6,67.2 143.2,62.2 139,59 144.2,59" fill="#FFFFFF" opacity="0.9"/>
+
+  <text x="120" y="116" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="31" fill="#FFFFFF" letter-spacing="1.2">HACCP</text>
+  <line x1="66" y1="126" x2="174" y2="126" stroke="#D9A441" stroke-width="1.5" opacity="0.85"/>
+  <text x="120" y="145" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#F4CE7A" letter-spacing="2.4">CERTIFIED</text>
+
+  <g fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.9">
+    <path d="M72 156 C82 178, 102 188, 118 188"/>
+    <path d="M168 156 C158 178, 138 188, 122 188"/>
+  </g>
+  <g fill="#D9A441">
+    <ellipse cx="76" cy="160" rx="5" ry="2.4" transform="rotate(-35 76 160)"/>
+    <ellipse cx="86" cy="171" rx="5" ry="2.4" transform="rotate(-22 86 171)"/>
+    <ellipse cx="99" cy="180" rx="5" ry="2.4" transform="rotate(-10 99 180)"/>
+    <ellipse cx="164" cy="160" rx="5" ry="2.4" transform="rotate(35 164 160)"/>
+    <ellipse cx="154" cy="171" rx="5" ry="2.4" transform="rotate(22 154 171)"/>
+    <ellipse cx="141" cy="180" rx="5" ry="2.4" transform="rotate(10 141 180)"/>
+    <circle cx="120" cy="188" r="3"/>
+  </g>
+</svg>

@@ -1,0 +1,286 @@
+{% extends "dashboard/base_admin.html" %}
+{% block admin_heading %}Product Management{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h5 class="fw-bold text-navy mb-1">Product Catalogue</h5>
+      <small class="text-muted">Add, edit, upload product photography, and publish/unpublish formulations.</small>
+    </div>
+    <button type="button" class="btn btn-gn-gold" onclick="openProductModal()">
+      <i class="bi bi-plus-lg me-1"></i>Add New Product
+    </button>
+  </div>
+</div>
+
+<div class="admin-card overflow-hidden">
+  <div class="px-4 py-3 border-bottom bg-light bg-opacity-50 d-flex justify-content-between align-items-center">
+    <span class="small fw-semibold text-navy text-uppercase" style="letter-spacing: 0.05em;">Catalogue Items ({{ products|length }})</span>
+    <span class="small text-muted">Click status pill to publish or unpublish live</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle admin-products-table mb-0" id="adminProductsTable">
+      <colgroup>
+        <col style="width: 36%;">
+        <col style="width: 19%;">
+        <col style="width: 20%;">
+        <col style="width: 14%;">
+        <col style="width: 11%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Packaging</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr data-id="{{ p.id }}">
+          <td>
+            <div class="d-flex align-items-center gap-3">
+              <img src="{{ p.image_url|default:'/static/img/cat-softgel.jpg' }}" alt="{{ p.name }}" class="admin-product-thumb">
+              <div style="min-width: 0;">
+                <div class="admin-product-title">{{ p.name }}</div>
+                <div class="admin-product-sub">{{ p.composition|truncatechars:85 }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge-category">{{ p.category_name }}</span>
+          </td>
+          <td class="small text-secondary" style="line-height: 1.4;">
+            {{ p.packaging_info|default:"—" }}
+          </td>
+          <td>
+            <button type="button"
+                    class="admin-status-pill {% if p.is_published %}is-published{% else %}is-draft{% endif %}"
+                    onclick="togglePublish('{{ p.id }}', {{ p.is_published|yesno:'false,true' }})">
+              <i class="bi {% if p.is_published %}bi-check-circle-fill{% else %}bi-pause-circle{% endif %}"></i>
+              {% if p.is_published %}Published{% else %}Draft{% endif %}
+            </button>
+          </td>
+          <td class="text-end text-nowrap">
+            <div class="admin-action-group">
+              <button type="button" class="btn btn-sm btn-outline-primary admin-action-btn btn-edit-product" data-id="{{ p.id }}" title="Edit Product">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger admin-action-btn" onclick="deleteProduct('{{ p.id }}')" title="Delete Product">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add / Edit Product Modal -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title text-white" id="productModalTitle">Add Product</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="productForm" class="modal-body p-4">
+        <input type="hidden" id="prodId">
+        <input type="hidden" id="prodImageUrl">
+        <input type="hidden" id="prodImagePublicId">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold">Product Name *</label>
+            <input type="text" id="prodName" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Category *</label>
+            <select id="prodCategory" class="form-select" required>
+              {% for c in categories %}
+              <option value="{{ c.id }}">{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Composition (Approved Specification)</label>
+            <textarea id="prodComposition" rows="2" class="form-control" placeholder="Enter only verified/approved composition details"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Description *</label>
+            <textarea id="prodDescription" rows="3" class="form-control" required></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Packaging Information</label>
+            <input type="text" id="prodPackaging" class="form-control" placeholder="e.g., Alu-PVC Blisters / HDPE Bottles">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Product Image / SVG Upload</label>
+            <input type="file" id="prodImageFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+            <div class="mt-2 d-flex align-items-center gap-2">
+              <img id="prodImagePreview" src="" alt="" class="rounded border d-none" style="width:48px;height:38px;object-fit:contain;">
+              <small id="prodImageStatus" class="text-muted"></small>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Specifications (One per line as Key: Value)</label>
+            <textarea id="prodSpecsText" rows="3" class="form-control" placeholder="Dosage Form: Soft Gelatin Capsule&#10;Standard: WHO-GMP Aligned"></textarea>
+          </div>
+          <div class="col-12 d-flex gap-4">
+            <div class="form-check">
+              <input type="checkbox" id="prodPublished" class="form-check-input" checked>
+              <label class="form-check-label small" for="prodPublished">Published on website</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" id="prodFeatured" class="form-check-input">
+              <label class="form-check-label small" for="prodFeatured">Featured</label>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gn-gold" id="prodSaveBtn">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const productModal = new bootstrap.Modal(document.getElementById("productModal"));
+
+function openProductModal() {
+  document.getElementById("productModalTitle").textContent = "Add New Product";
+  document.getElementById("productForm").reset();
+  document.getElementById("prodId").value = "";
+  document.getElementById("prodImageUrl").value = "";
+  document.getElementById("prodImagePublicId").value = "";
+  document.getElementById("prodImagePreview").classList.add("d-none");
+  document.getElementById("prodImageStatus").textContent = "";
+  document.getElementById("prodPublished").checked = true;
+  productModal.show();
+}
+
+// Bind edit buttons safely using API fetch
+document.querySelectorAll("#adminProductsTable tbody tr").forEach((tr) => {
+  const editBtn = tr.querySelector(".btn-edit-product");
+  if (!editBtn) return;
+  editBtn.addEventListener("click", async () => {
+    const id = tr.dataset.id;
+    const res = await fetch("/api/admin/products/");
+    const data = await res.json();
+    const p = (data.items || []).find((item) => item.id === id);
+    if (!p) return;
+    document.getElementById("productModalTitle").textContent = "Edit Product";
+    document.getElementById("prodId").value = p.id;
+    document.getElementById("prodName").value = p.name || "";
+    document.getElementById("prodCategory").value = p.category_id || "";
+    document.getElementById("prodComposition").value = p.composition || "";
+    document.getElementById("prodDescription").value = p.description || "";
+    document.getElementById("prodPackaging").value = p.packaging_info || "";
+    document.getElementById("prodImageUrl").value = p.image_url || "";
+    document.getElementById("prodImagePublicId").value = p.image_public_id || "";
+    const prev = document.getElementById("prodImagePreview");
+    if (p.image_url) {
+      prev.src = p.image_url;
+      prev.classList.remove("d-none");
+    } else {
+      prev.classList.add("d-none");
+    }
+    document.getElementById("prodImageStatus").textContent = p.image_url ? "Current image preserved unless new file uploaded." : "";
+    document.getElementById("prodPublished").checked = !!p.is_published;
+    document.getElementById("prodFeatured").checked = !!p.featured;
+    const specsLines = Object.entries(p.specifications || {}).map(([k, v]) => `${k}: ${v}`).join("\n");
+    document.getElementById("prodSpecsText").value = specsLines;
+    productModal.show();
+  });
+});
+
+document.getElementById("productForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("prodSaveBtn");
+  btn.disabled = true;
+  try {
+    const fileInput = document.getElementById("prodImageFile");
+    let imageUrl = document.getElementById("prodImageUrl").value;
+    let imagePublicId = document.getElementById("prodImagePublicId").value;
+    let imageMeta = {};
+
+    if (fileInput.files.length > 0) {
+      const uploaded = await uploadAdminMedia(fileInput, "products");
+      imageUrl = uploaded.url;
+      imagePublicId = uploaded.public_id;
+      imageMeta = uploaded;
+    }
+
+    const specs = {};
+    document.getElementById("prodSpecsText").value.split("\n").forEach((line) => {
+      const idx = line.indexOf(":");
+      if (idx > 0) {
+        const k = line.slice(0, idx).trim();
+        const v = line.slice(idx + 1).trim();
+        if (k) specs[k] = v;
+      }
+    });
+
+    const id = document.getElementById("prodId").value;
+    const payload = {
+      name: document.getElementById("prodName").value.trim(),
+      category_id: document.getElementById("prodCategory").value,
+      composition: document.getElementById("prodComposition").value.trim(),
+      description: document.getElementById("prodDescription").value.trim(),
+      packaging_info: document.getElementById("prodPackaging").value.trim(),
+      specifications: specs,
+      image_url: imageUrl,
+      image_public_id: imagePublicId,
+      image_meta: imageMeta,
+      is_published: document.getElementById("prodPublished").checked,
+      featured: document.getElementById("prodFeatured").checked,
+    };
+
+    const res = await fetch(id ? `/api/admin/products/${id}/` : "/api/admin/products/", {
+      method: id ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify(payload),
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.detail || JSON.stringify(out.errors));
+    showAdminToast("Product saved successfully.");
+    setTimeout(() => window.location.reload(), 650);
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function togglePublish(id, nextState) {
+  const res = await fetch(`/api/admin/products/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+    body: JSON.stringify({ is_published: nextState }),
+  });
+  if (res.ok) {
+    showAdminToast(nextState ? "Product published." : "Product unpublished.");
+    setTimeout(() => window.location.reload(), 450);
+  }
+}
+
+async function deleteProduct(id) {
+  if (!confirm("Delete this product permanently?")) return;
+  const res = await fetch(`/api/admin/products/${id}/`, {
+    method: "DELETE",
+    headers: { "X-CSRFToken": adminCsrf() },
+  });
+  if (res.ok) {
+    showAdminToast("Product deleted.");
+    setTimeout(() => window.location.reload(), 450);
+  }
+}
+</script>
+{% endblock %}

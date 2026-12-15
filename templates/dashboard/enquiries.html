@@ -1,0 +1,291 @@
+{% extends "dashboard/base_admin.html" %}
+{% block admin_heading %}Enquiry Management{% endblock %}
+
+{% block admin_content %}
+<div class="admin-card p-4 mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-6">
+      <input type="text" id="enqSearchInput" class="form-control" placeholder="Search by name, company, email, country, or product...">
+    </div>
+    <div class="col-md-4">
+      <select id="enqStatusFilter" class="form-select">
+        <option value="all">All Statuses</option>
+        <option value="New">New</option>
+        <option value="Pending">Pending</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+    <div class="col-md-2 text-md-end">
+      <button type="button" class="btn btn-gn-navy w-100" onclick="loadEnquiries()">Filter</button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card p-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" id="enquiriesTable">
+      <thead>
+        <tr>
+          <th>Customer &amp; Company</th>
+          <th>Contact &amp; Country</th>
+          <th>Interest</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enq in enquiries %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ enq.full_name }}</div>
+            <small class="text-muted">{{ enq.company_name|default:"—" }}</small>
+          </td>
+          <td>
+            <div class="small">{{ enq.email }}</div>
+            <small class="text-muted">{{ enq.phone }} &bull; {{ enq.country }}</small>
+          </td>
+          <td>
+            <div class="small fw-medium">{{ enq.product_interested|default:"General" }}</div>
+            <small class="text-muted">{{ enq.service_required|default:"—" }}</small>
+          </td>
+          <td>
+            {% if enq.status == "New" %}
+              <span class="badge bg-danger d-inline-flex align-items-center gap-1"><span class="enquiry-pulse-dot" style="background:#fff;width:6px;height:6px;"></span>New</span>
+            {% elif enq.status == "Pending" %}
+              <span class="badge bg-warning text-dark d-inline-flex align-items-center gap-1"><i class="bi bi-hourglass-split"></i>Pending</span>
+            {% elif enq.status == "Completed" %}
+              <span class="badge bg-success d-inline-flex align-items-center gap-1"><i class="bi bi-check-circle-fill"></i>Completed</span>
+            {% else %}
+              <span class="badge bg-navy">{{ enq.status }}</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ enq.created_at|slice:":10" }}</td>
+          <td class="text-end text-nowrap">
+            <div class="admin-action-group">
+              <button type="button" class="btn btn-sm btn-outline-primary admin-action-btn" onclick="openEnquiryModal('{{ enq.id }}')" title="View Enquiry">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger admin-action-btn" onclick="deleteEnquiry('{{ enq.id }}')" title="Delete Enquiry">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No enquiries recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Enquiry Detail Modal -->
+<div class="modal fade" id="enquiryDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title text-white">Enquiry Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="enqDetailId">
+        <div id="enqDetailInfo" class="bg-light p-3 rounded-3 mb-3 small"></div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Enquiry Status</label>
+          <select id="enqDetailStatus" class="form-select">
+            <option value="New">New</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Internal Admin Notes / Response Summary</label>
+          <textarea id="enqDetailNotes" rows="3" class="form-control" placeholder="Add quotation reference, reply notes, or follow-up details..."></textarea>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+          <div class="d-flex flex-wrap gap-2">
+            <a id="enqReplyWhatsappLink" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">
+              <i class="bi bi-whatsapp me-1"></i>Reply WhatsApp
+            </a>
+            <a id="enqReplyEmailLink" href="#" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-envelope me-1"></i>Reply Email
+            </a>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-gn-gold" onclick="saveEnquiryUpdate()">Save Update</button>
+            <button type="button" class="btn btn-success" onclick="saveEnquiryUpdate('Completed')">
+              <i class="bi bi-check-circle me-1"></i>Mark Completed
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+let cachedEnquiries = [];
+let activeModalOriginalStatus = "";
+let activeModalSaved = false;
+const enqModalEl = document.getElementById("enquiryDetailModal");
+const enqModal = new bootstrap.Modal(enqModalEl);
+
+function renderEnquiryBadge(status) {
+  if (status === "New") {
+    return '<span class="badge bg-danger d-inline-flex align-items-center gap-1"><span class="enquiry-pulse-dot" style="background:#fff;width:6px;height:6px;"></span>New</span>';
+  }
+  if (status === "Pending") {
+    return '<span class="badge bg-warning text-dark d-inline-flex align-items-center gap-1"><i class="bi bi-hourglass-split"></i>Pending</span>';
+  }
+  if (status === "Completed") {
+    return '<span class="badge bg-success d-inline-flex align-items-center gap-1"><i class="bi bi-check-circle-fill"></i>Completed</span>';
+  }
+  return `<span class="badge bg-navy">${escapeAdminHtml(status || "Pending")}</span>`;
+}
+
+async function loadEnquiries() {
+  const q = document.getElementById("enqSearchInput").value.trim();
+  const status = document.getElementById("enqStatusFilter").value;
+  const params = new URLSearchParams({ q, status });
+  const res = await fetch(`/api/admin/enquiries/?${params.toString()}`);
+  const data = await res.json();
+  cachedEnquiries = data.items || [];
+  const tbody = document.querySelector("#enquiriesTable tbody");
+  if (!cachedEnquiries.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No matching enquiries found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = cachedEnquiries.map((e) => `
+    <tr>
+      <td><div class="fw-semibold">${escapeAdminHtml(e.full_name)}</div><small class="text-muted">${escapeAdminHtml(e.company_name || "—")}</small></td>
+      <td><div class="small">${escapeAdminHtml(e.email)}</div><small class="text-muted">${escapeAdminHtml(e.phone)} &bull; ${escapeAdminHtml(e.country)}</small></td>
+      <td><div class="small fw-medium">${escapeAdminHtml(e.product_interested || "General")}</div><small class="text-muted">${escapeAdminHtml(e.service_required || "—")}</small></td>
+      <td>${renderEnquiryBadge(e.status)}</td>
+      <td class="small text-muted">${escapeAdminHtml((e.created_at || "").slice(0, 10))}</td>
+      <td class="text-end text-nowrap">
+        <div class="admin-action-group">
+          <button type="button" class="btn btn-sm btn-outline-primary admin-action-btn" onclick="openEnquiryModal('${escapeAdminHtml(e.id)}')" title="View Enquiry"><i class="bi bi-eye"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-danger admin-action-btn" onclick="deleteEnquiry('${escapeAdminHtml(e.id)}')" title="Delete Enquiry"><i class="bi bi-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function openEnquiryModal(id) {
+  if (!cachedEnquiries.length) await loadEnquiries();
+  const e = cachedEnquiries.find((item) => item.id === id);
+  if (!e) return;
+  activeModalOriginalStatus = e.status || "New";
+  activeModalSaved = false;
+
+  const statusSel = document.getElementById("enqDetailStatus");
+  if (!Array.from(statusSel.options).some((o) => o.value === activeModalOriginalStatus)) {
+    const legacyOpt = document.createElement("option");
+    legacyOpt.value = activeModalOriginalStatus;
+    legacyOpt.textContent = activeModalOriginalStatus;
+    statusSel.appendChild(legacyOpt);
+  }
+  statusSel.value = activeModalOriginalStatus;
+
+  document.getElementById("enqDetailId").value = e.id;
+  document.getElementById("enqDetailNotes").value = e.admin_notes || "";
+
+  const digits = String(e.phone || "").replace(/\D/g, "");
+  const waHref = digits
+    ? `https://wa.me/${digits}?text=${encodeURIComponent(`Hello ${e.full_name || ""}, thank you for contacting Glovus Nutrasoft LLP regarding ${e.product_interested || "your enquiry"}.`)}`
+    : "#";
+  const waLink = document.getElementById("enqReplyWhatsappLink");
+  waLink.href = waHref;
+  waLink.classList.toggle("disabled", !digits);
+
+  const mailHref = e.email
+    ? `mailto:${encodeURIComponent(e.email)}?subject=${encodeURIComponent("Re: Manufacturing Enquiry - Glovus Nutrasoft LLP")}`
+    : "#";
+  document.getElementById("enqReplyEmailLink").href = mailHref;
+
+  document.getElementById("enqDetailInfo").innerHTML = `
+    <div><strong>Name:</strong> ${escapeAdminHtml(e.full_name)} (${escapeAdminHtml(e.company_name || "Individual")})</div>
+    <div><strong>Email:</strong> ${escapeAdminHtml(e.email)} | <strong>Phone:</strong> ${escapeAdminHtml(e.phone)} | <strong>Country:</strong> ${escapeAdminHtml(e.country)}</div>
+    <div><strong>Product:</strong> ${escapeAdminHtml(e.product_interested || "N/A")} | <strong>Service:</strong> ${escapeAdminHtml(e.service_required || "N/A")}</div>
+    <hr class="my-2">
+    <div><strong>Message:</strong><br>${escapeAdminHtml(e.message)}</div>
+  `;
+  enqModal.show();
+}
+
+async function saveEnquiryUpdate(forcedStatus = null) {
+  const id = document.getElementById("enqDetailId").value;
+  const statusEl = document.getElementById("enqDetailStatus");
+  const nextStatus = forcedStatus || statusEl.value;
+  if (forcedStatus) statusEl.value = forcedStatus;
+
+  const res = await fetch(`/api/admin/enquiries/${id}/`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+    body: JSON.stringify({
+      status: nextStatus,
+      admin_notes: document.getElementById("enqDetailNotes").value,
+    }),
+  });
+  if (res.ok) {
+    activeModalSaved = true;
+    enqModal.hide();
+    showAdminToast(nextStatus === "Completed" ? "Enquiry marked as Completed." : `Enquiry saved as ${nextStatus}.`);
+    loadEnquiries();
+    refreshAdminEnquiryBadge(false);
+  }
+}
+
+enqModalEl.addEventListener("hidden.bs.modal", async () => {
+  // If checked in modal and closed without answering/saving Completed, transition New -> Pending
+  if (!activeModalSaved && activeModalOriginalStatus === "New") {
+    const id = document.getElementById("enqDetailId").value;
+    if (!id) return;
+    const res = await fetch(`/api/admin/enquiries/${id}/`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify({
+        status: "Pending",
+        admin_notes: document.getElementById("enqDetailNotes").value || "",
+      }),
+    });
+    if (res.ok) {
+      loadEnquiries();
+      refreshAdminEnquiryBadge(false);
+    }
+  }
+});
+
+async function deleteEnquiry(id) {
+  if (!confirm("Delete this enquiry?")) return;
+  const res = await fetch(`/api/admin/enquiries/${id}/`, {
+    method: "DELETE",
+    headers: { "X-CSRFToken": adminCsrf() },
+  });
+  if (res.ok) {
+    showAdminToast("Enquiry deleted.");
+    loadEnquiries();
+    refreshAdminEnquiryBadge(false);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("enqStatusFilter").addEventListener("change", loadEnquiries);
+
+  ["enqReplyWhatsappLink", "enqReplyEmailLink"].forEach((btnId) => {
+    document.getElementById(btnId)?.addEventListener("click", () => {
+      if (document.getElementById("enqDetailId").value) {
+        saveEnquiryUpdate("Completed");
+      }
+    });
+  });
+
+  loadEnquiries();
+});
+</script>
+{% endblock %}

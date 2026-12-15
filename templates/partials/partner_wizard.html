@@ -1,0 +1,274 @@
+<div class="ng-wizard-card {% if in_modal %}ng-wizard-in-modal{% endif %}" id="{{ wizard_id }}">
+  <!-- Interactive Stepper Bar -->
+  <div class="ng-stepper" role="tablist" aria-label="Partnership Steps">
+    <button type="button" class="ng-step-pill current" data-goto-step="1">
+      <span class="ng-step-num">1</span>
+      <span class="ng-step-text">Partnership<br><small class="fw-normal opacity-75">Model</small></span>
+    </button>
+    <button type="button" class="ng-step-pill" data-goto-step="2">
+      <span class="ng-step-num">2</span>
+      <span class="ng-step-text">Product<br><small class="fw-normal opacity-75">Categories</small></span>
+    </button>
+    <button type="button" class="ng-step-pill" data-goto-step="3">
+      <span class="ng-step-num">3</span>
+      <span class="ng-step-text">Packaging<br><small class="fw-normal opacity-75">&amp; Market</small></span>
+    </button>
+    <button type="button" class="ng-step-pill" data-goto-step="4">
+      <span class="ng-step-num">4</span>
+      <span class="ng-step-text">Connect<br><small class="fw-normal opacity-75">&amp; Submit</small></span>
+    </button>
+  </div>
+
+  <form id="{{ form_id }}" novalidate>
+    <div class="js-cw-top-feedback px-4 pt-3"></div>
+    <input type="hidden" name="source" value="{{ source_value }}">
+    <input type="hidden" name="service_required" class="js-cw-hidden-service" value="{{ prefill_service|default:'' }}">
+
+    <!-- STEP 1: Partnership Model -->
+    <div class="cw-step p-4 p-lg-5" data-step="1">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <span class="section-eyebrow mb-1">Step 01 &bull; Manufacturing Service</span>
+          <h2 class="h4 fw-bold text-navy mb-0">How would you like to partner with us?</h2>
+        </div>
+        <span class="ng-selected-counter js-cw-count-1">0 selected</span>
+      </div>
+      <p class="text-muted small mb-4">Click one or more manufacturing models below to select them.</p>
+
+      <div class="row row-cols-1 row-cols-sm-2 g-3 mb-4">
+        {% for svc in wizard_services %}
+        <div class="col">
+          <button type="button"
+                  class="ng-option-card cw-svc-opt {% if prefill_service == svc.title %}selected{% endif %}"
+                  data-value="{{ svc.title }}">
+            <span class="ng-option-icon"><i class="bi {{ svc.icon|default:'bi-gear-wide-connected' }}"></i></span>
+            <span>
+              <span class="ng-option-title">{{ svc.title }}</span>
+              <span class="ng-option-sub">{{ svc.short_description|truncatechars:52 }}</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+        <button type="button" class="btn btn-link text-muted text-decoration-none btn-sm px-0" data-goto-step="4">
+          Skip to Direct Form <i class="bi bi-chevron-right"></i>
+        </button>
+        <button type="button" class="btn btn-gn-navy px-4" data-goto-step="2">
+          Next: Choose Products <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Product Categories & Formulation -->
+    <div class="cw-step p-4 p-lg-5 d-none" data-step="2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <span class="section-eyebrow mb-1">Step 02 &bull; Product Portfolio</span>
+          <h2 class="h4 fw-bold text-navy mb-0">Which products do you want to manufacture?</h2>
+        </div>
+        <span class="ng-selected-counter js-cw-count-2">0 selected</span>
+      </div>
+      <p class="text-muted small mb-4">Select your dosage categories and optionally enter a specific product name.</p>
+
+      <div class="row row-cols-1 row-cols-sm-2 g-3 mb-4">
+        {% for cat in wizard_categories %}
+        <div class="col">
+          <button type="button" class="ng-option-card cw-cat-opt" data-value="{{ cat.name }}">
+            <span class="ng-option-icon">
+              {% if 'softgel' in cat.slug %}<i class="bi bi-capsule"></i>
+              {% elif 'tablet' in cat.slug %}<i class="bi bi-capsule-pill"></i>
+              {% elif 'hard-gelatin' in cat.slug %}<i class="bi bi-capsule"></i>
+              {% elif 'syrup' in cat.slug %}<i class="bi bi-droplet"></i>
+              {% elif 'nutraceutical' in cat.slug %}<i class="bi bi-heart-pulse"></i>
+              {% else %}<i class="bi bi-box2-heart"></i>{% endif %}
+            </span>
+            <span>
+              <span class="ng-option-title">{{ cat.name }}</span>
+              <span class="ng-option-sub">{{ cat.description|truncatechars:48 }}</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-semibold small text-navy">Specific Product or Formulation (Optional)</label>
+        <input type="text" list="{{ wizard_id }}ProductsList" class="form-control js-cw-custom-product" value="{{ prefill_product|default:'' }}" placeholder="Type a specific formulation or choose from suggestions">
+        <datalist id="{{ wizard_id }}ProductsList">
+          {% for p in wizard_products %}
+          <option value="{{ p.name }}">
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-goto-step="1">
+          <i class="bi bi-arrow-left me-1"></i>Back
+        </button>
+        <button type="button" class="btn btn-gn-navy px-4" data-goto-step="3">
+          Next: Packaging &amp; Market <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Packaging & Target Market -->
+    <div class="cw-step p-4 p-lg-5 d-none" data-step="3">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <span class="section-eyebrow mb-1">Step 03 &bull; Packaging &amp; Distribution</span>
+          <h2 class="h4 fw-bold text-navy mb-0">Preferred packaging &amp; target market?</h2>
+        </div>
+        <span class="ng-selected-counter js-cw-count-3">0 selected</span>
+      </div>
+      <p class="text-muted small mb-4">Choose your preferred packaging formats and where your products will be distributed.</p>
+
+      <div class="row row-cols-1 row-cols-sm-2 g-3 mb-4">
+        <div class="col">
+          <button type="button" class="ng-option-card cw-pack-opt" data-value="Blister Packs (Alu-PVC / Alu-Alu)">
+            <span class="ng-option-icon"><i class="bi bi-grid-3x3-gap"></i></span>
+            <span>
+              <span class="ng-option-title">Blister Packs</span>
+              <span class="ng-option-sub">Alu-PVC &amp; Alu-Alu strips</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+        <div class="col">
+          <button type="button" class="ng-option-card cw-pack-opt" data-value="HDPE / PET Bottles & Jars">
+            <span class="ng-option-icon"><i class="bi bi-box-seam"></i></span>
+            <span>
+              <span class="ng-option-title">HDPE / PET Bottles</span>
+              <span class="ng-option-sub">30s / 60s / 90s jars &amp; bottles</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+        <div class="col">
+          <button type="button" class="ng-option-card cw-pack-opt" data-value="Amber Glass Syrup Bottles">
+            <span class="ng-option-icon"><i class="bi bi-droplet"></i></span>
+            <span>
+              <span class="ng-option-title">Amber Glass Syrups</span>
+              <span class="ng-option-sub">60ml to 450ml with dosing cup</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+        <div class="col">
+          <button type="button" class="ng-option-card cw-pack-opt" data-value="Aluminum Foil Sachets">
+            <span class="ng-option-icon"><i class="bi bi-file-earmark-check"></i></span>
+            <span>
+              <span class="ng-option-title">Aluminum Sachets</span>
+              <span class="ng-option-sub">Laminated single-serve packs</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+        <div class="col">
+          <button type="button" class="ng-option-card cw-mkt-opt" data-value="Export / International Market">
+            <span class="ng-option-icon"><i class="bi bi-globe2"></i></span>
+            <span>
+              <span class="ng-option-title">International Export</span>
+              <span class="ng-option-sub">8+ countries &amp; global shipping</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+        <div class="col">
+          <button type="button" class="ng-option-card cw-mkt-opt" data-value="Domestic India Supply">
+            <span class="ng-option-icon"><i class="bi bi-geo-alt-fill"></i></span>
+            <span>
+              <span class="ng-option-title">Domestic India</span>
+              <span class="ng-option-sub">Pan-India B2B &amp; third-party</span>
+            </span>
+            <span class="ng-option-check"><i class="bi bi-check-lg"></i></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-goto-step="2">
+          <i class="bi bi-arrow-left me-1"></i>Back
+        </button>
+        <button type="button" class="btn btn-gn-gold px-4" data-goto-step="4">
+          Final Step: Your Contact Details <i class="bi bi-arrow-right ms-2"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Contact Details & Submit -->
+    <div class="cw-step p-4 p-lg-5 d-none" data-step="4">
+      <span class="section-eyebrow mb-1">Step 04 &bull; Connect With Us</span>
+      <h2 class="h4 fw-bold text-navy mb-2">Your Contact Details</h2>
+      <p class="text-muted small mb-3">Review your selections and share where our team should send your quotation.</p>
+
+      <div class="js-cw-summary-chips d-flex flex-wrap gap-2 mb-4"></div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">Full Name *</label>
+          <input type="text" name="full_name" class="form-control" required placeholder="Your full name">
+          <div class="invalid-feedback">Please enter your full name.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">Company / Brand Name *</label>
+          <input type="text" name="company_name" class="form-control" required placeholder="Company or brand">
+          <div class="invalid-feedback">Please enter your company or brand name.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">Email Address *</label>
+          <input type="email" name="email" class="form-control" required placeholder="name@company.com">
+          <div class="invalid-feedback">Please enter a valid email address.</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small" for="{{ wizard_id }}CountrySelect">Country *</label>
+          <div class="ng-country-combobox position-relative">
+            <input type="text" name="country" id="{{ wizard_id }}CountrySelect" class="form-control pe-5 js-country-select" required autocomplete="off" placeholder="Type or select country..." data-prefill="{{ prefill_country|default:'' }}">
+            <button type="button" class="ng-country-toggle js-country-toggle" tabindex="-1" aria-label="Toggle country list">
+              <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="ng-country-menu d-none" role="listbox"></div>
+            <div class="invalid-feedback">Please select a valid country from the list.</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">Phone / WhatsApp * <span class="text-muted fw-normal">(10 digits)</span></label>
+          <div class="input-group has-validation">
+            <span class="input-group-text bg-light fw-semibold text-navy js-phone-code-addon">+Code</span>
+            <input type="hidden" name="phone_country_code" class="js-phone-code-input" value="">
+            <input type="tel" name="phone" class="form-control js-phone-10digit" required inputmode="numeric" maxlength="10" minlength="10" pattern="[0-9]{10}" placeholder="Enter 10-digit number">
+            <div class="invalid-feedback">Please enter a valid 10-digit phone number.</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">Product Interested In</label>
+          <input type="text" name="product_interested" class="form-control js-cw-hidden-product" value="{{ prefill_product|default:'' }}" placeholder="Dosage form / formulation">
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold small">Requirement Summary &amp; Notes *</label>
+          <textarea name="message" rows="3" class="form-control js-cw-message-box" required placeholder="Share target batch size, packaging format, or export destination..."></textarea>
+          <div class="invalid-feedback">Please share your enquiry details.</div>
+        </div>
+      </div>
+
+      <div class="js-cw-form-feedback mt-4"></div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-goto-step="3">
+          <i class="bi bi-arrow-left me-1"></i>Back
+        </button>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-gn-gold {% if not in_modal %}btn-lg{% endif %}">
+            <i class="bi bi-send-fill me-2"></i>{{ submit_label|default:"Submit Partnership Request" }}
+          </button>
+          <button type="button" data-whatsapp="{{ site_company.whatsapp|default:'919016209471' }}" class="btn btn-success {% if not in_modal %}btn-lg{% endif %} js-cw-whatsapp-btn">
+            <i class="bi bi-whatsapp me-2"></i>WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

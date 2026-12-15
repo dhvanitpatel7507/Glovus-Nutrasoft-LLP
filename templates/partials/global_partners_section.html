@@ -1,0 +1,144 @@
+<!-- Global Presence Interactive Map & Country Navigation -->
+<section class="section-pad bg-light-surface border-top border-bottom" id="globalPresenceSection">
+  <div class="container">
+    <div class="text-center mx-auto mb-4" style="max-width: 720px;" data-aos="fade-up">
+      <span class="section-eyebrow">{{ site_global_work.eyebrow|default:"Global Presence &bull; Exporting to 8+ Countries &amp; Many More" }}</span>
+      <h2 class="section-title mb-2">{{ site_global_work.title|default:"Global Presence" }}</h2>
+      <div class="gold-divider mx-auto mb-3"></div>
+      <p class="text-secondary mb-0">
+        {{ site_global_work.subtitle|default:"From our WHO-GMP & ISO certified plant in Ahmedabad, India, Glovus Nutrasoft LLP supplies White Label, Third-Party, Private Label, and Custom Formulations to international healthcare partners worldwide." }}
+      </p>
+    </div>
+
+    <!-- Map-Like Country Navigation Bar -->
+    <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" data-aos="fade-up">
+      <button type="button" class="map-nav-btn active" data-map-target="all">
+        <i class="bi bi-globe2"></i>All Global Markets
+      </button>
+      <button type="button" class="map-nav-btn" data-map-target="india">
+        <i class="bi bi-building-fill"></i>India (HQ Plant)
+      </button>
+      {% for m in site_global_work.markets %}
+      <button type="button" class="map-nav-btn" data-map-target="{{ m.slug }}">
+        <i class="bi bi-geo-alt-fill"></i>{{ m.name }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <!-- Interactive World Map Container -->
+    <div class="world-map-card mb-4" data-aos="zoom-in">
+      {% include "partials/world_map_svg.html" %}
+    </div>
+
+    <!-- Active Market / Export Navigation Details Bar -->
+    <div class="bg-navy text-white rounded-4 p-4 border border-warning border-opacity-50 shadow-sm" data-aos="fade-up">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 gap-lg-4">
+        <div class="flex-grow-1">
+          <div class="d-inline-flex align-items-center gap-2 text-gold small fw-bold text-uppercase mb-1">
+            <i class="bi bi-geo-alt-fill"></i>
+            <span id="mapInfoEyebrow">Global Export Network &bull; 8+ Countries Served</span>
+          </div>
+          <h4 class="text-white fw-bold mb-1" id="mapInfoTitle">Exporting Across Asia, Africa &amp; South America</h4>
+          <p class="text-white-50 small mb-0" id="mapInfoDesc">
+            Click any location pin on the map or select a country above to view partnership support for Softgel Capsules, Tablets, Hard Gelatin Capsules, and Syrups.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap flex-sm-nowrap gap-2 flex-shrink-0 align-items-stretch">
+          <a id="mapEnquireLink" href="{% url 'contact' %}" class="btn btn-gn-gold d-inline-flex align-items-center justify-content-center text-nowrap">
+            <i class="bi bi-send-fill me-2"></i><span id="mapEnquireLabel">Contact Export Team</span>
+          </a>
+          <a href="{{ whatsapp_default_url }}" target="_blank" rel="noopener" class="btn btn-gn-outline-light d-inline-flex align-items-center justify-content-center text-nowrap">
+            <i class="bi bi-whatsapp me-2"></i>WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{ site_global_work.markets|json_script:"globalMarketsData" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const section = document.getElementById("globalPresenceSection");
+  if (!section) return;
+
+  const marketMeta = {
+    all: {
+      eyebrow: "Global Export Network • 8+ Countries Served",
+      title: "Exporting Across Asia, Africa & South America",
+      desc: "Click any pin on the map or select a country above to explore White Label, Third-Party, Private Label & Custom Formulation supply across Softgels, Tablets, Hard Capsules & Syrups.",
+      cta: "Contact Export Team",
+      countryQuery: ""
+    },
+    india: {
+      eyebrow: "Manufacturing Headquarters • Ahmedabad, Gujarat",
+      title: "{{ site_company.company_name|default:'Glovus Nutrasoft LLP'|escapejs }} — Production Plant (India)",
+      desc: "{{ site_company.address|default:'Plant: 11, Paradise I Park, Chacharvadi Vasna, Ahmedabad (Guj.) 382213, India'|escapejs }}. WHO-GMP & ISO certified manufacturing facility.",
+      cta: "Contact Ahmedabad HQ",
+      countryQuery: "India"
+    }
+  };
+
+  try {
+    const rawMarkets = JSON.parse(document.getElementById("globalMarketsData")?.textContent || "[]");
+    rawMarkets.forEach((m) => {
+      marketMeta[m.slug] = {
+        eyebrow: m.eyebrow || `Export Market • ${m.name}`,
+        title: m.title || `Export Manufacturing for ${m.name}`,
+        desc: m.description || "",
+        cta: `Enquire for ${m.name}`,
+        countryQuery: m.name
+      };
+    });
+  } catch (e) {}
+
+  const navBtns = section.querySelectorAll(".map-nav-btn");
+  const pins = section.querySelectorAll(".map-pin");
+  const arcs = section.querySelectorAll(".export-arc");
+  const countries = section.querySelectorAll(".world-country-active");
+
+  const eyebrowEl = document.getElementById("mapInfoEyebrow");
+  const titleEl = document.getElementById("mapInfoTitle");
+  const descEl = document.getElementById("mapInfoDesc");
+  const ctaLink = document.getElementById("mapEnquireLink");
+  const ctaLabel = document.getElementById("mapEnquireLabel");
+
+  function selectMarket(slug) {
+    const info = marketMeta[slug] || marketMeta.all;
+
+    navBtns.forEach((b) => b.classList.toggle("active", b.dataset.mapTarget === slug));
+    pins.forEach((p) => p.classList.toggle("highlighted", slug !== "all" && p.dataset.slug === slug));
+    arcs.forEach((a) => a.classList.toggle("highlighted", slug === "all" ? false : a.dataset.slug === slug));
+    countries.forEach((c) => c.classList.toggle("highlighted", slug !== "all" && c.dataset.slug === slug));
+
+    if (eyebrowEl) eyebrowEl.textContent = info.eyebrow;
+    if (titleEl) titleEl.textContent = info.title;
+    if (descEl) descEl.textContent = info.desc;
+    if (ctaLabel) ctaLabel.textContent = info.cta;
+    if (ctaLink) {
+      ctaLink.href = info.countryQuery
+        ? `/contact/?country=${encodeURIComponent(info.countryQuery)}`
+        : "/contact/";
+    }
+  }
+
+  navBtns.forEach((btn) => {
+    btn.addEventListener("click", () => selectMarket(btn.dataset.mapTarget));
+  });
+
+  pins.forEach((pin) => {
+    pin.addEventListener("click", () => selectMarket(pin.dataset.slug));
+    pin.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectMarket(pin.dataset.slug);
+      }
+    });
+  });
+
+  countries.forEach((c) => {
+    c.addEventListener("click", () => selectMarket(c.dataset.slug));
+  });
+});
+</script>

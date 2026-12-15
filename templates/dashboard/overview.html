@@ -1,0 +1,86 @@
+{% extends "dashboard/base_admin.html" %}
+{% block admin_heading %}Dashboard Overview{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="admin-card stat-kpi p-4">
+      <div class="small text-muted fw-semibold text-uppercase">Total Products</div>
+      <div class="display-6 fw-bold text-navy mt-1">{{ stats.total_products }}</div>
+      <small class="text-success">{{ stats.published_products }} published live</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="admin-card stat-kpi p-4">
+      <div class="small text-muted fw-semibold text-uppercase">Total Categories</div>
+      <div class="display-6 fw-bold text-navy mt-1">{{ stats.total_categories }}</div>
+      <small class="text-muted">Active dosage segments</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="admin-card stat-kpi p-4">
+      <div class="small text-muted fw-semibold text-uppercase">Total Enquiries</div>
+      <div class="display-6 fw-bold text-navy mt-1">{{ stats.total_enquiries }}</div>
+      <small class="text-warning fw-semibold">{{ stats.new_enquiries }} awaiting review</small>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="admin-card stat-kpi p-4">
+      <div class="small text-muted fw-semibold text-uppercase">Gallery &amp; Certs</div>
+      <div class="display-6 fw-bold text-navy mt-1">{{ stats.total_gallery }} / {{ stats.total_certifications }}</div>
+      <small class="text-muted">Facility photos / Certificates</small>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold text-navy mb-0">Recent Customer Enquiries</h5>
+    <a href="{% url 'dashboard_enquiries' %}" class="btn btn-sm btn-gn-navy">Manage All Enquiries</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Country</th>
+          <th>Product / Service</th>
+          <th>Status</th>
+          <th>Received</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enq in recent_enquiries %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ enq.full_name }}</div>
+            <small class="text-muted">{{ enq.company_name|default:enq.email }}</small>
+          </td>
+          <td>{{ enq.country }}</td>
+          <td>
+            <div class="small fw-medium">{{ enq.product_interested|default:"General Enquiry" }}</div>
+            <small class="text-muted">{{ enq.service_required|default:"—" }}</small>
+          </td>
+          <td>
+            {% if enq.status == "New" %}
+              <span class="badge bg-danger">New</span>
+            {% elif enq.status == "Pending" %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% elif enq.status == "Completed" %}
+              <span class="badge bg-success">Completed</span>
+            {% else %}
+              <span class="badge bg-navy">{{ enq.status }}</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ enq.created_at|slice:":10" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center py-4 text-muted">No enquiries submitted yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

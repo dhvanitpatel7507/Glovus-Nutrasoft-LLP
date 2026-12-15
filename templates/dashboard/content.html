@@ -1,0 +1,998 @@
+{% extends "dashboard/base_admin.html" %}
+{% block admin_heading %}Website Customizer (Full CMS){% endblock %}
+
+{% block admin_content %}
+<div class="admin-card p-3 p-lg-4">
+  <ul class="nav cms-nav-grid" id="cmsTabs" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabBranding" type="button"><span class="cms-tab-icon"><i class="bi bi-palette"></i></span><span>Branding &amp; Theme</span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabCompany" type="button"><span class="cms-tab-icon"><i class="bi bi-building"></i></span><span>Company &amp; Contact</span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabHero" type="button"><span class="cms-tab-icon"><i class="bi bi-image"></i></span><span>Hero &amp; CTA</span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabStatsWhy" type="button"><span class="cms-tab-icon"><i class="bi bi-bar-chart"></i></span><span>Stats &amp; Why Us</span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabAbout" type="button"><span class="cms-tab-icon"><i class="bi bi-info-circle"></i></span><span>About &amp; Milestones</span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabServices" type="button"><span class="cms-tab-icon"><i class="bi bi-gear-wide-connected"></i></span><span>Services</span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabQualityGlobal" type="button"><span class="cms-tab-icon"><i class="bi bi-globe2"></i></span><span>Quality &amp; Global Map</span></button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabLegalSecurity" type="button"><span class="cms-tab-icon"><i class="bi bi-shield-lock"></i></span><span>Legal &amp; Security</span></button></li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- TAB 1: BRANDING & THEME -->
+    <div class="tab-pane fade show active" id="tabBranding">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <h5 class="fw-bold text-navy mb-3">Logo, Favicon &amp; Footer</h5>
+          <form id="brandingLogoForm">
+            <input type="hidden" id="brandLogoUrl" value="{{ content.company_profile.logo_url|default:'/static/img/glovus-logo.png' }}">
+            <input type="hidden" id="brandFaviconUrl" value="{{ content.company_profile.favicon_url|default:'/static/img/glovus-logo.png' }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Current Brand Logo</label>
+              <div class="p-3 bg-light rounded-3 border mb-2 text-center">
+                <img id="brandLogoPreview" src="{{ content.company_profile.logo_url|default:'/static/img/glovus-logo.png' }}" alt="Logo" style="max-height:60px;">
+              </div>
+              <input type="file" id="brandLogoFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Upload Favicon (Optional)</label>
+              <input type="file" id="brandFaviconFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Footer Copyright Text</label>
+              <input type="text" id="brandCopyright" class="form-control" value="{{ content.company_profile.footer_copyright|default:'Glovus Nutrasoft LLP. All rights reserved.' }}">
+            </div>
+            <button type="submit" class="btn btn-gn-gold">Save Branding &amp; Logo</button>
+          </form>
+        </div>
+
+        <div class="col-lg-6">
+          <h5 class="fw-bold text-navy mb-3">Brand Colors &amp; UI Controls</h5>
+          <form id="themeSettingsForm">
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Primary Navy Color</label>
+                <input type="color" id="themePrimary" class="form-control form-control-color w-100" value="{{ content.theme_settings.primary_color|default:'#062653' }}">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Secondary Gold Color</label>
+                <input type="color" id="themeSecondary" class="form-control form-control-color w-100" value="{{ content.theme_settings.secondary_color|default:'#D9A441' }}">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Light Surface BG</label>
+                <input type="color" id="themeLightBg" class="form-control form-control-color w-100" value="{{ content.theme_settings.light_bg_color|default:'#F7F8FA' }}">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Dark Text Color</label>
+                <input type="color" id="themeDarkText" class="form-control form-control-color w-100" value="{{ content.theme_settings.dark_text_color|default:'#17243A' }}">
+              </div>
+            </div>
+            <div class="form-check form-switch mb-2">
+              <input type="checkbox" id="themeShowTopbar" class="form-check-input" {% if content.theme_settings.show_top_utility_bar|default_if_none:True %}checked{% endif %}>
+              <label class="form-check-label small" for="themeShowTopbar">Show Top Contact Utility Bar</label>
+            </div>
+            <div class="form-check form-switch mb-4">
+              <input type="checkbox" id="themeShowWhatsapp" class="form-check-input" {% if content.theme_settings.show_whatsapp_float|default_if_none:True %}checked{% endif %}>
+              <label class="form-check-label small" for="themeShowWhatsapp">Show Floating WhatsApp Button</label>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-gn-navy">Save Theme Settings</button>
+              <button type="button" class="btn btn-outline-secondary" onclick="resetThemeColors()">Reset Default Colors</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COMPANY & CONTACT -->
+    <div class="tab-pane fade" id="tabCompany">
+      <form id="companyProfileForm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Company Name</label>
+            <input type="text" id="cpName" class="form-control" value="{{ content.company_profile.company_name }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Tagline</label>
+            <input type="text" id="cpTagline" class="form-control" value="{{ content.company_profile.tagline }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Founder Name</label>
+            <input type="text" id="cpFounderName" class="form-control" value="{{ content.company_profile.founder_name|default:'Mrs. Rekha Vashishtha' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Founder Designation / Role</label>
+            <input type="text" id="cpFounderRole" class="form-control" value="{{ content.company_profile.founder_role|default:'Founder' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Homepage Intro Heading</label>
+            <input type="text" id="cpIntroTitle" class="form-control" value="{{ content.company_profile.intro_title }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Website Domain Label</label>
+            <input type="text" id="cpWebsite" class="form-control" value="{{ content.company_profile.website }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Company Overview (Homepage &amp; Footer)</label>
+            <textarea id="cpIntro" rows="3" class="form-control">{{ content.company_profile.intro_text }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Supporting Commitment Line</label>
+            <input type="text" id="cpIntroSub" class="form-control" value="{{ content.company_profile.intro_subtext }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Phone Number</label>
+            <input type="text" id="cpPhone" class="form-control" value="{{ content.company_profile.phone }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">WhatsApp Number (Digits with Country Code)</label>
+            <input type="text" id="cpWhatsapp" class="form-control" value="{{ content.company_profile.whatsapp }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Business Email</label>
+            <input type="email" id="cpEmail" class="form-control" value="{{ content.company_profile.email }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Plant Address</label>
+            <input type="text" id="cpAddress" class="form-control" value="{{ content.company_profile.address }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Google Maps Embed URL</label>
+            <input type="url" id="cpMapsUrl" class="form-control" value="{{ content.company_profile.google_maps_embed_url|default:google_maps_embed_url }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">LinkedIn URL</label>
+            <input type="url" id="cpLinkedin" class="form-control" value="{{ content.company_profile.social_links.linkedin }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Facebook URL</label>
+            <input type="url" id="cpFacebook" class="form-control" value="{{ content.company_profile.social_links.facebook }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Instagram URL</label>
+            <input type="url" id="cpInstagram" class="form-control" value="{{ content.company_profile.social_links.instagram }}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gn-gold mt-4">Save Company &amp; Contact Settings</button>
+      </form>
+    </div>
+
+    <!-- TAB 3: HERO & CTA BANNER -->
+    <div class="tab-pane fade" id="tabHero">
+      <form id="heroBannerForm">
+        <input type="hidden" id="hbImageUrl" value="{{ content.hero_banner.image_url }}">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Top Eyebrow Badge</label>
+            <input type="text" id="hbEyebrow" class="form-control" value="{{ content.hero_banner.eyebrow }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Main Hero Headline</label>
+            <input type="text" id="hbHeadline" class="form-control" value="{{ content.hero_banner.headline }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Hero Supporting Text</label>
+            <textarea id="hbSubtext" rows="2" class="form-control">{{ content.hero_banner.subtext }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Primary CTA Button Text</label>
+            <input type="text" id="hbPrimaryLabel" class="form-control" value="{{ content.hero_banner.primary_cta_label|default:'Explore Our Products' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Primary CTA URL</label>
+            <input type="text" id="hbPrimaryUrl" class="form-control" value="{{ content.hero_banner.primary_cta_url|default:'/products/' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Secondary CTA Button Text</label>
+            <input type="text" id="hbSecondaryLabel" class="form-control" value="{{ content.hero_banner.secondary_cta_label|default:'Become Our Partner' }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Secondary CTA URL</label>
+            <input type="text" id="hbSecondaryUrl" class="form-control" value="{{ content.hero_banner.secondary_cta_url|default:'/contact/' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Upload New Hero Banner Image</label>
+            <input type="file" id="hbImageFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+          </div>
+          <hr class="my-2">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Bottom CTA Headline</label>
+            <input type="text" id="hbCtaHeadline" class="form-control" value="{{ content.hero_banner.cta_headline }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Bottom CTA Supporting Text</label>
+            <input type="text" id="hbCtaSubtext" class="form-control" value="{{ content.hero_banner.cta_subtext }}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gn-gold mt-4">Save Hero &amp; CTA Banner</button>
+      </form>
+    </div>
+
+    <!-- TAB 4: STATS & WHY CHOOSE US -->
+    <div class="tab-pane fade" id="tabStatsWhy">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <h5 class="fw-bold text-navy mb-3">Company Statistics</h5>
+          <form id="statsForm">
+            <div class="d-grid gap-3">
+              {% for st in statistics %}
+              <div class="p-3 border rounded-3 bg-light">
+                <label class="form-label small fw-semibold mb-1">{{ st.label }}</label>
+                <div class="row g-2">
+                  <div class="col-5">
+                    <input type="number" class="form-control form-control-sm stat-val-input" data-key="{{ st.key }}" data-icon="{{ st.icon }}" value="{{ st.value }}" placeholder="Value">
+                  </div>
+                  <div class="col-3">
+                    <input type="text" class="form-control form-control-sm stat-suffix-input" value="{{ st.suffix }}" placeholder="Suffix (+)">
+                  </div>
+                  <div class="col-4">
+                    <input type="text" class="form-control form-control-sm stat-label-input" value="{{ st.label }}" placeholder="Label">
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-gn-gold mt-3">Save Statistics</button>
+          </form>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-navy mb-0">Why Choose Us Cards</h5>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addWhyCard()"><i class="bi bi-plus-lg me-1"></i>Add Card</button>
+          </div>
+          <form id="whyChooseForm">
+            <div id="whyCardsContainer" class="d-grid gap-3">
+              {% for item in why_choose_items %}
+              <div class="p-3 border rounded-3 bg-light why-card-row">
+                <div class="row g-2 mb-2">
+                  <div class="col-md-6">
+                    <input type="text" class="form-control form-control-sm why-title" value="{{ item.title }}" placeholder="Card Title">
+                  </div>
+                  <div class="col-md-4">
+                    <input type="text" class="form-control form-control-sm why-icon" value="{{ item.icon }}" placeholder="bi-shield-check">
+                  </div>
+                  <div class="col-md-2 text-end">
+                    <button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="this.closest('.why-card-row').remove()"><i class="bi bi-trash"></i></button>
+                  </div>
+                </div>
+                <textarea class="form-control form-control-sm why-desc" rows="2" placeholder="Description">{{ item.description }}</textarea>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-gn-navy mt-3">Save Why Choose Us</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: ABOUT & MILESTONES -->
+    <div class="tab-pane fade" id="tabAbout">
+      <form id="aboutContentForm">
+        <input type="hidden" id="abRndImg" value="{{ content.about_content.image_url }}">
+        <input type="hidden" id="abFacilityImg" value="{{ content.about_content.facility_image_url }}">
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Company History</label>
+            <textarea id="abHistory" rows="3" class="form-control">{{ content.about_content.history }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Our Vision</label>
+            <textarea id="abVision" rows="3" class="form-control">{{ content.about_content.vision }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Our Mission</label>
+            <textarea id="abMission" rows="3" class="form-control">{{ content.about_content.mission }}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Replace R&amp;D Team Image (Optional)</label>
+            <input type="file" id="abRndFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Replace Plant Facility Exterior Image (Optional)</label>
+            <input type="file" id="abFacilityFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold text-navy mb-0">Core Values</h6>
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="addCoreValue()"><i class="bi bi-plus"></i> Add</button>
+            </div>
+            <div id="coreValuesContainer" class="d-grid gap-2">
+              {% for v in core_values %}
+              <div class="p-2 border rounded-3 bg-light cv-row">
+                <div class="d-flex gap-2 mb-1">
+                  <input type="text" class="form-control form-control-sm cv-title" value="{{ v.title }}" placeholder="Title">
+                  <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.cv-row').remove()"><i class="bi bi-trash"></i></button>
+                </div>
+                <input type="text" class="form-control form-control-sm cv-text" value="{{ v.text }}" placeholder="Description">
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold text-navy mb-0">Company Milestones</h6>
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="addMilestone()"><i class="bi bi-plus"></i> Add</button>
+            </div>
+            <div id="milestonesContainer" class="d-grid gap-2">
+              {% for ms in milestones %}
+              <div class="p-2 border rounded-3 bg-light ms-row">
+                <div class="row g-2 mb-1">
+                  <div class="col-3"><input type="text" class="form-control form-control-sm ms-year" value="{{ ms.year }}" placeholder="Year"></div>
+                  <div class="col-7"><input type="text" class="form-control form-control-sm ms-title" value="{{ ms.title }}" placeholder="Title"></div>
+                  <div class="col-2"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="this.closest('.ms-row').remove()"><i class="bi bi-trash"></i></button></div>
+                </div>
+                <input type="text" class="form-control form-control-sm ms-detail" value="{{ ms.detail }}" placeholder="Detail">
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gn-gold mt-4">Save About Page Content</button>
+      </form>
+    </div>
+
+    <!-- TAB 6: MANUFACTURING SERVICES CRUD -->
+    <div class="tab-pane fade" id="tabServices">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-navy mb-0">Manufacturing Services</h5>
+        <button type="button" class="btn btn-gn-gold btn-sm" onclick="openServiceModal()">
+          <i class="bi bi-plus-lg me-1"></i>Add Service
+        </button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="servicesAdminTable">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Order</th>
+              <th>Homepage</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for svc in services %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <img src="{{ svc.image_url }}" alt="" class="rounded" style="width:52px;height:40px;object-fit:cover;">
+                  <div>
+                    <div class="fw-semibold">{{ svc.title }}</div>
+                    <small class="text-muted">{{ svc.short_description|truncatechars:65 }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{{ svc.display_order }}</td>
+              <td><span class="badge {% if svc.show_on_home %}bg-navy{% else %}bg-light text-dark border{% endif %}">{% if svc.show_on_home %}On Home{% else %}Services Only{% endif %}</span></td>
+              <td><span class="badge {% if svc.is_active %}bg-success{% else %}bg-secondary{% endif %}">{% if svc.is_active %}Active{% else %}Hidden{% endif %}</span></td>
+              <td class="text-end text-nowrap">
+                <div class="admin-action-group">
+                  <button type="button" class="btn btn-sm btn-outline-primary admin-action-btn btn-edit-svc" data-id="{{ svc.id }}" title="Edit Service"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn btn-sm btn-outline-danger admin-action-btn" onclick="deleteService('{{ svc.id }}')" title="Delete Service"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 7: QUALITY & GLOBAL MAP -->
+    <div class="tab-pane fade" id="tabQualityGlobal">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <h5 class="fw-bold text-navy mb-3">Quality Management Page</h5>
+          <form id="qualityContentForm">
+            <input type="hidden" id="qcImgUrl" value="{{ content.quality_content.qc_image_url|default:'/static/img/infra-lab-qc.jpg' }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Quality Overview</label>
+              <textarea id="qcOverview" rows="3" class="form-control">{{ content.quality_content.overview }}</textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Replace QC Lab Image (Optional)</label>
+              <input type="file" id="qcImgFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+            </div>
+            <div class="d-grid gap-2 mb-3">
+              {% for st in quality_stages %}
+              <div class="p-2 border rounded-3 bg-light qc-stage-row">
+                <div class="row g-2 mb-1">
+                  <div class="col-2"><input type="text" class="form-control form-control-sm qc-step" value="{{ st.step }}"></div>
+                  <div class="col-6"><input type="text" class="form-control form-control-sm qc-title" value="{{ st.title }}"></div>
+                  <div class="col-4"><input type="text" class="form-control form-control-sm qc-icon" value="{{ st.icon }}"></div>
+                </div>
+                <textarea class="form-control form-control-sm qc-desc" rows="2">{{ st.description }}</textarea>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-gn-gold">Save Quality Content</button>
+          </form>
+        </div>
+
+        <div class="col-lg-6">
+          <h5 class="fw-bold text-navy mb-3">Global Presence Map &amp; Export Markets</h5>
+          <div class="p-2 bg-light rounded-3 border mb-3">
+            <div class="small text-muted mb-1 fw-semibold">Live Global Presence SVG Map Preview</div>
+            {% include "partials/world_map_svg.html" %}
+          </div>
+          <form id="globalMapForm">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Section Eyebrow</label>
+              <input type="text" id="gmEyebrow" class="form-control form-control-sm" value="{{ content.global_collaboration.eyebrow }}">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Section Title</label>
+              <input type="text" id="gmTitle" class="form-control form-control-sm" value="{{ content.global_collaboration.title }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Subtitle</label>
+              <textarea id="gmSubtitle" rows="2" class="form-control form-control-sm">{{ content.global_collaboration.subtitle }}</textarea>
+            </div>
+            <div class="d-grid gap-2 mb-3">
+              {% for m in global_markets %}
+              <div class="p-2 border rounded-3 bg-light gm-market-row" data-slug="{{ m.slug }}" data-name="{{ m.name }}">
+                <div class="fw-semibold small text-navy mb-1">{{ m.name }}</div>
+                <input type="text" class="form-control form-control-sm mb-1 gm-m-eyebrow" value="{{ m.eyebrow }}" placeholder="Eyebrow">
+                <input type="text" class="form-control form-control-sm mb-1 gm-m-title" value="{{ m.title }}" placeholder="Headline">
+                <textarea class="form-control form-control-sm gm-m-desc" rows="2" placeholder="Description">{{ m.description }}</textarea>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-gn-navy">Save Global Map Settings</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 8: LEGAL & ADMIN SECURITY -->
+    <div class="tab-pane fade" id="tabLegalSecurity">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <h5 class="fw-bold text-navy mb-3">Privacy Policy &amp; Terms Content</h5>
+          <form id="legalContentForm">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Privacy Policy Title &amp; Subtitle</label>
+              <div class="row g-2">
+                <div class="col-5"><input type="text" id="lgPrivTitle" class="form-control form-control-sm" value="{{ content.legal_content.privacy_title|default:'Privacy Policy' }}"></div>
+                <div class="col-7"><input type="text" id="lgPrivSub" class="form-control form-control-sm" value="{{ content.legal_content.privacy_subtitle }}"></div>
+              </div>
+            </div>
+            <div class="d-grid gap-2 mb-3">
+              {% for sec in privacy_sections %}
+              <div class="p-2 border rounded bg-light priv-sec-row">
+                <input type="text" class="form-control form-control-sm mb-1 priv-h" value="{{ sec.heading }}">
+                <textarea class="form-control form-control-sm priv-b" rows="2">{{ sec.body }}</textarea>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Terms &amp; Conditions Title &amp; Subtitle</label>
+              <div class="row g-2">
+                <div class="col-5"><input type="text" id="lgTermTitle" class="form-control form-control-sm" value="{{ content.legal_content.terms_title|default:'Terms & Conditions' }}"></div>
+                <div class="col-7"><input type="text" id="lgTermSub" class="form-control form-control-sm" value="{{ content.legal_content.terms_subtitle }}"></div>
+              </div>
+            </div>
+            <div class="d-grid gap-2 mb-3">
+              {% for sec in terms_sections %}
+              <div class="p-2 border rounded bg-light term-sec-row">
+                <input type="text" class="form-control form-control-sm mb-1 term-h" value="{{ sec.heading }}">
+                <textarea class="form-control form-control-sm term-b" rows="2">{{ sec.body }}</textarea>
+              </div>
+              {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-gn-gold">Save Legal Pages</button>
+          </form>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="p-4 border rounded-4 bg-light">
+            <h5 class="fw-bold text-navy mb-2">Change Admin Password</h5>
+            <p class="text-muted small mb-3">Update your login credentials for the Admin Portal.</p>
+            <form id="changePasswordForm">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Current Password *</label>
+                <input type="password" id="pwCurrent" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">New Password (min 8 chars) *</label>
+                <input type="password" id="pwNew" class="form-control" minlength="8" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Confirm New Password *</label>
+                <input type="password" id="pwConfirm" class="form-control" minlength="8" required>
+              </div>
+              <button type="submit" class="btn btn-gn-navy w-100">Update Admin Password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Service Add/Edit Modal -->
+<div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4 border-0">
+      <div class="modal-header bg-navy text-white">
+        <h5 class="modal-title text-white" id="svcModalTitle">Add Service</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="serviceForm" class="modal-body p-4">
+        <input type="hidden" id="svcId">
+        <input type="hidden" id="svcImgUrl">
+        <input type="hidden" id="svcImgPub">
+        <div class="row g-3">
+          <div class="col-md-7">
+            <label class="form-label small fw-semibold">Service Title *</label>
+            <input type="text" id="svcTitle" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Bootstrap Icon</label>
+            <input type="text" id="svcIcon" class="form-control" value="bi-gear-wide-connected">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold">Order</label>
+            <input type="number" id="svcOrder" class="form-control" value="10" min="0">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Short Description (Homepage Card)</label>
+            <textarea id="svcShortDesc" rows="2" class="form-control" required></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Full Description (Manufacturing Page)</label>
+            <textarea id="svcFullDesc" rows="3" class="form-control" required></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Key Highlights (One per line)</label>
+            <textarea id="svcHighlights" rows="3" class="form-control"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Service Image Upload (Optional)</label>
+            <input type="file" id="svcImgFile" accept=".jpg,.jpeg,.png,.webp,.svg" class="form-control">
+          </div>
+          <div class="col-12 d-flex gap-4">
+            <div class="form-check">
+              <input type="checkbox" id="svcShowHome" class="form-check-input">
+              <label class="form-check-label small" for="svcShowHome">Show on Homepage</label>
+            </div>
+            <div class="form-check">
+              <input type="checkbox" id="svcActive" class="form-check-input" checked>
+              <label class="form-check-label small" for="svcActive">Active</label>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gn-gold">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block admin_js %}
+<script>
+const svcModal = new bootstrap.Modal(document.getElementById("serviceModal"));
+
+async function patchSection(section, data) {
+  const res = await fetch("/api/admin/content/", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+    body: JSON.stringify({ section, data }),
+  });
+  const out = await res.json();
+  if (!res.ok) throw new Error(out.detail || "Save failed");
+  return out;
+}
+
+// 1. Branding & Theme
+document.getElementById("brandingLogoForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    let logoUrl = document.getElementById("brandLogoUrl").value;
+    let faviconUrl = document.getElementById("brandFaviconUrl").value;
+    const lf = document.getElementById("brandLogoFile");
+    if (lf.files.length > 0) {
+      const up = await uploadAdminMedia(lf, "branding");
+      logoUrl = up.url;
+      document.getElementById("brandLogoUrl").value = logoUrl;
+      document.getElementById("brandLogoPreview").src = logoUrl;
+    }
+    const ff = document.getElementById("brandFaviconFile");
+    if (ff.files.length > 0) {
+      const up = await uploadAdminMedia(ff, "branding");
+      faviconUrl = up.url;
+      document.getElementById("brandFaviconUrl").value = faviconUrl;
+    }
+    await patchSection("company_profile", {
+      logo_url: logoUrl,
+      favicon_url: faviconUrl,
+      footer_copyright: document.getElementById("brandCopyright").value.trim(),
+    });
+    showAdminToast("Branding & logo saved.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+document.getElementById("themeSettingsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await patchSection("theme_settings", {
+      primary_color: document.getElementById("themePrimary").value,
+      secondary_color: document.getElementById("themeSecondary").value,
+      light_bg_color: document.getElementById("themeLightBg").value,
+      dark_text_color: document.getElementById("themeDarkText").value,
+      show_top_utility_bar: document.getElementById("themeShowTopbar").checked,
+      show_whatsapp_float: document.getElementById("themeShowWhatsapp").checked,
+    });
+    showAdminToast("Theme colors & UI preferences saved.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+function resetThemeColors() {
+  document.getElementById("themePrimary").value = "#062653";
+  document.getElementById("themeSecondary").value = "#D9A441";
+  document.getElementById("themeLightBg").value = "#F7F8FA";
+  document.getElementById("themeDarkText").value = "#17243A";
+}
+
+// 2. Company & Contact
+document.getElementById("companyProfileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await patchSection("company_profile", {
+      company_name: document.getElementById("cpName").value.trim(),
+      tagline: document.getElementById("cpTagline").value.trim(),
+      founder_name: document.getElementById("cpFounderName").value.trim(),
+      founder_role: document.getElementById("cpFounderRole").value.trim(),
+      intro_title: document.getElementById("cpIntroTitle").value.trim(),
+      website: document.getElementById("cpWebsite").value.trim(),
+      intro_text: document.getElementById("cpIntro").value.trim(),
+      intro_subtext: document.getElementById("cpIntroSub").value.trim(),
+      phone: document.getElementById("cpPhone").value.trim(),
+      whatsapp: document.getElementById("cpWhatsapp").value.trim(),
+      email: document.getElementById("cpEmail").value.trim(),
+      address: document.getElementById("cpAddress").value.trim(),
+      google_maps_embed_url: document.getElementById("cpMapsUrl").value.trim(),
+      social_links: {
+        linkedin: document.getElementById("cpLinkedin").value.trim(),
+        facebook: document.getElementById("cpFacebook").value.trim(),
+        instagram: document.getElementById("cpInstagram").value.trim(),
+      },
+    });
+    showAdminToast("Company profile & contact settings updated.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+// 3. Hero & CTA
+document.getElementById("heroBannerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    let imgUrl = document.getElementById("hbImageUrl").value;
+    const f = document.getElementById("hbImageFile");
+    if (f.files.length > 0) {
+      const up = await uploadAdminMedia(f, "banners");
+      imgUrl = up.url;
+      document.getElementById("hbImageUrl").value = imgUrl;
+    }
+    await patchSection("hero_banner", {
+      eyebrow: document.getElementById("hbEyebrow").value.trim(),
+      headline: document.getElementById("hbHeadline").value.trim(),
+      subtext: document.getElementById("hbSubtext").value.trim(),
+      primary_cta_label: document.getElementById("hbPrimaryLabel").value.trim(),
+      primary_cta_url: document.getElementById("hbPrimaryUrl").value.trim(),
+      secondary_cta_label: document.getElementById("hbSecondaryLabel").value.trim(),
+      secondary_cta_url: document.getElementById("hbSecondaryUrl").value.trim(),
+      cta_headline: document.getElementById("hbCtaHeadline").value.trim(),
+      cta_subtext: document.getElementById("hbCtaSubtext").value.trim(),
+      image_url: imgUrl,
+    });
+    showAdminToast("Hero & CTA banner updated.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+// 4. Stats & Why Choose Us
+document.getElementById("statsForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const rows = document.querySelectorAll(".stat-val-input");
+    const suffixes = document.querySelectorAll(".stat-suffix-input");
+    const labels = document.querySelectorAll(".stat-label-input");
+    const items = Array.from(rows).map((inp, idx) => ({
+      key: inp.dataset.key,
+      icon: inp.dataset.icon,
+      value: parseInt(inp.value || "0", 10),
+      suffix: suffixes[idx].value.trim(),
+      label: labels[idx].value.trim(),
+    }));
+    await patchSection("statistics", { items });
+    showAdminToast("Statistics saved.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+function addWhyCard() {
+  document.getElementById("whyCardsContainer").insertAdjacentHTML("beforeend", `
+    <div class="p-3 border rounded-3 bg-light why-card-row">
+      <div class="row g-2 mb-2">
+        <div class="col-md-6"><input type="text" class="form-control form-control-sm why-title" placeholder="Card Title"></div>
+        <div class="col-md-4"><input type="text" class="form-control form-control-sm why-icon" value="bi-check2-circle" placeholder="bi-shield-check"></div>
+        <div class="col-md-2 text-end"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="this.closest('.why-card-row').remove()"><i class="bi bi-trash"></i></button></div>
+      </div>
+      <textarea class="form-control form-control-sm why-desc" rows="2" placeholder="Description"></textarea>
+    </div>`);
+}
+
+document.getElementById("whyChooseForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const items = Array.from(document.querySelectorAll(".why-card-row")).map((row) => ({
+      title: row.querySelector(".why-title").value.trim(),
+      icon: row.querySelector(".why-icon").value.trim() || "bi-check2-circle",
+      description: row.querySelector(".why-desc").value.trim(),
+    })).filter((x) => x.title);
+    await patchSection("why_choose_us", { items });
+    showAdminToast("Why Choose Us section saved.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+// 5. About & Milestones
+function addCoreValue() {
+  document.getElementById("coreValuesContainer").insertAdjacentHTML("beforeend", `
+    <div class="p-2 border rounded-3 bg-light cv-row">
+      <div class="d-flex gap-2 mb-1">
+        <input type="text" class="form-control form-control-sm cv-title" placeholder="Title">
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.cv-row').remove()"><i class="bi bi-trash"></i></button>
+      </div>
+      <input type="text" class="form-control form-control-sm cv-text" placeholder="Description">
+    </div>`);
+}
+
+function addMilestone() {
+  document.getElementById("milestonesContainer").insertAdjacentHTML("beforeend", `
+    <div class="p-2 border rounded-3 bg-light ms-row">
+      <div class="row g-2 mb-1">
+        <div class="col-3"><input type="text" class="form-control form-control-sm ms-year" placeholder="Year"></div>
+        <div class="col-7"><input type="text" class="form-control form-control-sm ms-title" placeholder="Title"></div>
+        <div class="col-2"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="this.closest('.ms-row').remove()"><i class="bi bi-trash"></i></button></div>
+      </div>
+      <input type="text" class="form-control form-control-sm ms-detail" placeholder="Detail">
+    </div>`);
+}
+
+document.getElementById("aboutContentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    let rndImg = document.getElementById("abRndImg").value;
+    let facImg = document.getElementById("abFacilityImg").value;
+    const rf = document.getElementById("abRndFile");
+    if (rf.files.length > 0) {
+      const up = await uploadAdminMedia(rf, "about");
+      rndImg = up.url;
+      document.getElementById("abRndImg").value = rndImg;
+    }
+    const ff = document.getElementById("abFacilityFile");
+    if (ff.files.length > 0) {
+      const up = await uploadAdminMedia(ff, "about");
+      facImg = up.url;
+      document.getElementById("abFacilityImg").value = facImg;
+    }
+    const core_values = Array.from(document.querySelectorAll(".cv-row")).map((r) => ({
+      title: r.querySelector(".cv-title").value.trim(),
+      text: r.querySelector(".cv-text").value.trim(),
+    })).filter((x) => x.title);
+    const milestones = Array.from(document.querySelectorAll(".ms-row")).map((r) => ({
+      year: r.querySelector(".ms-year").value.trim(),
+      title: r.querySelector(".ms-title").value.trim(),
+      detail: r.querySelector(".ms-detail").value.trim(),
+    })).filter((x) => x.title);
+
+    await patchSection("about_content", {
+      history: document.getElementById("abHistory").value.trim(),
+      vision: document.getElementById("abVision").value.trim(),
+      mission: document.getElementById("abMission").value.trim(),
+      image_url: rndImg,
+      facility_image_url: facImg,
+      core_values,
+      milestones,
+    });
+    showAdminToast("About Us content updated.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+// 6. Services CRUD
+function openServiceModal() {
+  document.getElementById("svcModalTitle").textContent = "Add Manufacturing Service";
+  document.getElementById("serviceForm").reset();
+  document.getElementById("svcId").value = "";
+  document.getElementById("svcImgUrl").value = "/static/img/svc-whitelabel.jpg";
+  document.getElementById("svcImgPub").value = "";
+  document.getElementById("svcActive").checked = true;
+  svcModal.show();
+}
+
+document.querySelectorAll(".btn-edit-svc").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const res = await fetch("/api/admin/services/");
+    const data = await res.json();
+    const s = (data.items || []).find((i) => i.id === btn.dataset.id);
+    if (!s) return;
+    document.getElementById("svcModalTitle").textContent = "Edit Service";
+    document.getElementById("svcId").value = s.id;
+    document.getElementById("svcTitle").value = s.title || "";
+    document.getElementById("svcIcon").value = s.icon || "bi-gear-wide-connected";
+    document.getElementById("svcOrder").value = s.display_order ?? 10;
+    document.getElementById("svcShortDesc").value = s.short_description || "";
+    document.getElementById("svcFullDesc").value = s.full_description || "";
+    document.getElementById("svcHighlights").value = (s.highlights || []).join("\n");
+    document.getElementById("svcImgUrl").value = s.image_url || "";
+    document.getElementById("svcImgPub").value = s.image_public_id || "";
+    document.getElementById("svcShowHome").checked = !!s.show_on_home;
+    document.getElementById("svcActive").checked = s.is_active !== false;
+    document.getElementById("svcImgFile").value = "";
+    svcModal.show();
+  });
+});
+
+document.getElementById("serviceForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const id = document.getElementById("svcId").value;
+    let imgUrl = document.getElementById("svcImgUrl").value;
+    let imgPub = document.getElementById("svcImgPub").value;
+    const f = document.getElementById("svcImgFile");
+    if (f.files.length > 0) {
+      const up = await uploadAdminMedia(f, "services");
+      imgUrl = up.url;
+      imgPub = up.public_id;
+    }
+    const res = await fetch(id ? `/api/admin/services/${id}/` : "/api/admin/services/", {
+      method: id ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify({
+        title: document.getElementById("svcTitle").value.trim(),
+        icon: document.getElementById("svcIcon").value.trim(),
+        display_order: parseInt(document.getElementById("svcOrder").value || "10", 10),
+        short_description: document.getElementById("svcShortDesc").value.trim(),
+        full_description: document.getElementById("svcFullDesc").value.trim(),
+        highlights: document.getElementById("svcHighlights").value,
+        image_url: imgUrl,
+        image_public_id: imgPub,
+        show_on_home: document.getElementById("svcShowHome").checked,
+        is_active: document.getElementById("svcActive").checked,
+      }),
+    });
+    if (!res.ok) throw new Error("Unable to save service.");
+    showAdminToast("Service saved.");
+    setTimeout(() => window.location.reload(), 500);
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+async function deleteService(id) {
+  if (!confirm("Delete this service?")) return;
+  const res = await fetch(`/api/admin/services/${id}/`, {
+    method: "DELETE",
+    headers: { "X-CSRFToken": adminCsrf() },
+  });
+  if (res.ok) {
+    showAdminToast("Service deleted.");
+    setTimeout(() => window.location.reload(), 450);
+  }
+}
+
+// 7. Quality & Global Map
+document.getElementById("qualityContentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    let qcImg = document.getElementById("qcImgUrl").value;
+    const f = document.getElementById("qcImgFile");
+    if (f.files.length > 0) {
+      const up = await uploadAdminMedia(f, "quality");
+      qcImg = up.url;
+      document.getElementById("qcImgUrl").value = qcImg;
+    }
+    const stages = Array.from(document.querySelectorAll(".qc-stage-row")).map((r) => ({
+      step: r.querySelector(".qc-step").value.trim(),
+      title: r.querySelector(".qc-title").value.trim(),
+      icon: r.querySelector(".qc-icon").value.trim(),
+      description: r.querySelector(".qc-desc").value.trim(),
+    }));
+    await patchSection("quality_content", {
+      overview: document.getElementById("qcOverview").value.trim(),
+      qc_image_url: qcImg,
+      stages,
+    });
+    showAdminToast("Quality page content saved.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+document.getElementById("globalMapForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const markets = Array.from(document.querySelectorAll(".gm-market-row")).map((r) => ({
+      slug: r.dataset.slug,
+      name: r.dataset.name,
+      eyebrow: r.querySelector(".gm-m-eyebrow").value.trim(),
+      title: r.querySelector(".gm-m-title").value.trim(),
+      description: r.querySelector(".gm-m-desc").value.trim(),
+    }));
+    await patchSection("global_collaboration", {
+      eyebrow: document.getElementById("gmEyebrow").value.trim(),
+      title: document.getElementById("gmTitle").value.trim(),
+      subtitle: document.getElementById("gmSubtitle").value.trim(),
+      markets,
+    });
+    showAdminToast("Global Presence map details saved.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+// 8. Legal & Security
+document.getElementById("legalContentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const privacy_sections = Array.from(document.querySelectorAll(".priv-sec-row")).map((r) => ({
+      heading: r.querySelector(".priv-h").value.trim(),
+      body: r.querySelector(".priv-b").value.trim(),
+    }));
+    const terms_sections = Array.from(document.querySelectorAll(".term-sec-row")).map((r) => ({
+      heading: r.querySelector(".term-h").value.trim(),
+      body: r.querySelector(".term-b").value.trim(),
+    }));
+    await patchSection("legal_content", {
+      privacy_title: document.getElementById("lgPrivTitle").value.trim(),
+      privacy_subtitle: document.getElementById("lgPrivSub").value.trim(),
+      privacy_sections,
+      terms_title: document.getElementById("lgTermTitle").value.trim(),
+      terms_subtitle: document.getElementById("lgTermSub").value.trim(),
+      terms_sections,
+    });
+    showAdminToast("Privacy & Terms updated.");
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+
+document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const cur = document.getElementById("pwCurrent").value;
+  const nw = document.getElementById("pwNew").value;
+  const cf = document.getElementById("pwConfirm").value;
+  if (nw !== cf) return showAdminToast("New passwords do not match.", "danger");
+  try {
+    const res = await fetch("/api/admin/change-password/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": adminCsrf() },
+      body: JSON.stringify({ current_password: cur, new_password: nw }),
+    });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.detail || "Password update failed.");
+    showAdminToast("Admin password updated successfully.");
+    document.getElementById("changePasswordForm").reset();
+  } catch (err) {
+    showAdminToast(err.message, "danger");
+  }
+});
+</script>
+{% endblock %}
