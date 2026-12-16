@@ -762,8 +762,8 @@ def seed_all() -> dict:
                 "Hazard Analysis & Critical Control Points (Cert. No: HACCP/26M05490) for Pharmaceutical "
                 "Formulations and Nutraceutical Softgel Capsules, Tablets, Capsules, Oral Liquids & Powders."
             ),
-            "document_url": "/media/uploads/certifications/mqa-haccp-26m05490.pdf",
-            "document_public_id": "local:uploads/certifications/mqa-haccp-26m05490.pdf",
+            "document_url": "/static/certs/mqa-haccp-26m05490.pdf",
+            "document_public_id": "",
             "is_verified": True,
             "display_order": 3,
             "created_at": now,
@@ -777,8 +777,8 @@ def seed_all() -> dict:
                 "Halal Compliance Certificate (Cert. No: HALAL/26M05492) verifying Islamic Shariah ingredient "
                 "compliance across Pharmaceuticals Formulations & Nutraceutical Softgels, Tablets, Capsules & Syrups."
             ),
-            "document_url": "/media/uploads/certifications/mqa-halal-26m05492.pdf",
-            "document_public_id": "local:uploads/certifications/mqa-halal-26m05492.pdf",
+            "document_url": "/static/certs/mqa-halal-26m05492.pdf",
+            "document_public_id": "",
             "is_verified": True,
             "display_order": 4,
             "created_at": now,
@@ -792,8 +792,8 @@ def seed_all() -> dict:
                 "Food Safety Management Systems ISO 22000:2018 (Cert. No: FSMS/26M05489) covering Oral Liquids, "
                 "External Preparations, Powders, Tablets, Capsules & Nutraceutical Softgel Capsules."
             ),
-            "document_url": "/media/uploads/certifications/mqa-iso22000-26m05489.pdf",
-            "document_public_id": "local:uploads/certifications/mqa-iso22000-26m05489.pdf",
+            "document_url": "/static/certs/mqa-iso22000-26m05489.pdf",
+            "document_public_id": "",
             "is_verified": True,
             "display_order": 5,
             "created_at": now,
@@ -807,8 +807,8 @@ def seed_all() -> dict:
                 "Good Manufacturing Practices Certificate (Cert. No: GMP/26M05491) for Pharmaceutical Formulations "
                 "& Nutraceutical Tablets, Capsules, Oral Liquids, Powders & Softgel Capsules."
             ),
-            "document_url": "/media/uploads/certifications/mqa-gmp-26m05491.pdf",
-            "document_public_id": "local:uploads/certifications/mqa-gmp-26m05491.pdf",
+            "document_url": "/static/certs/mqa-gmp-26m05491.pdf",
+            "document_public_id": "",
             "is_verified": True,
             "display_order": 6,
             "created_at": now,
@@ -816,6 +816,13 @@ def seed_all() -> dict:
     ]
     for cert in certs_seed:
         certifications_col().update_one({"title": cert["title"]}, {"$setOnInsert": cert}, upsert=True)
+        # Migrate legacy /media/uploads/certifications/ paths to static/certs/ for cloud deploys
+        if cert["document_url"]:
+            legacy_url = cert["document_url"].replace("/static/certs/", "/media/uploads/certifications/")
+            certifications_col().update_one(
+                {"title": cert["title"], "document_url": legacy_url},
+                {"$set": {"document_url": cert["document_url"], "document_public_id": ""}},
+            )
     summary["certifications"] = certifications_col().count_documents({})
 
     # 6. Infrastructure & Manufacturing Gallery
