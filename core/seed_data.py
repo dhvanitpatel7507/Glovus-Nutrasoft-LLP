@@ -7,6 +7,7 @@ Does NOT fabricate medical claims, dosages, or unverified certifications.
 import os
 
 from core.auth import hash_password
+from core.media_service import media_exists
 from core.db import (
     categories_col,
     certifications_col,
@@ -913,5 +914,26 @@ def seed_all() -> dict:
         upsert=True,
     )
     summary["users"] = users_col().count_documents({})
+
+    # Repair orphaned ephemeral /media/uploads/... URLs that no longer exist on disk or in MongoDB
+    about_doc = site_content_col().find_one({"_id": "about_content"}) or {}
+    about_updates = {}
+    fac_url = about_doc.get("facility_image_url", "")
+    if fac_url.startswith("/media/") and not media_exists(fac_url):
+        about_updates["facility_image_url"] = "/static/img/facility-exterior.jpg"
+    rnd_url = about_doc.get("image_url", "")
+    if rnd_url.startswith("/media/") and not media_exists(rnd_url):
+        about_updates["image_url"] = "/static/img/about-rnd.jpg"
+    if about_updates:
+        site_content_col().update_one({"_id": "about_content"}, {"$set": about_updates})
+
+    gallery_defaults = {item["title"]: item["image_url"] for item in gallery_seed}
+    for gdoc in gallery_col().find({"image_url": {"$regex": "^/media/"}}):
+        if not media_exists(gdoc.get("image_url", "")):
+            fallback = gallery_defaults.get(gdoc.get("title", ""), "/static/img/facility-exterior.jpg")
+            gallery_col().update_one(
+                {"_id": gdoc["_id"]},
+                {"$set": {"image_url": fallback, "image_public_id": ""}},
+            )
 
     return summary

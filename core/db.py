@@ -62,6 +62,7 @@ def ensure_indexes(db) -> None:
 
         db.gallery.create_index([("section", ASCENDING), ("display_order", ASCENDING)])
         db.certifications.create_index([("display_order", ASCENDING)])
+        db.media_files.create_index([("rel_path", ASCENDING)], unique=True)
 
         # TTL index for Django sessions stored in MongoDB
         db.sessions.create_index([("expire_date", ASCENDING)], expireAfterSeconds=0)
@@ -104,6 +105,10 @@ def certifications_col():
 
 def sessions_col():
     return get_db().sessions
+
+
+def media_files_col():
+    return get_db().media_files
 
 
 def parse_object_id(value: str):

@@ -2,11 +2,14 @@
 import io
 import json
 
+from pathlib import Path
+
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, SimpleTestCase
 from PIL import Image
 
-from core.db import enquiries_col, products_col
+from core.db import enquiries_col, media_files_col, products_col
 
 
 class GlovusPlatformTests(SimpleTestCase):
@@ -137,7 +140,7 @@ class GlovusPlatformTests(SimpleTestCase):
         self.assertEqual(stats_res.status_code, 200)
         self.assertGreaterEqual(stats_res.json()["total_products"], 6)
 
-        # Test media upload (local fallback)
+        # Test media upload (persistent MongoDB fallback even if local disk cache is deleted)
         buf = io.BytesIO()
         Image.new("RGB", (64, 64), color=(6, 38, 83)).save(buf, format="PNG")
         buf.seek(0)
@@ -146,6 +149,15 @@ class GlovusPlatformTests(SimpleTestCase):
         self.assertEqual(up_res.status_code, 201)
         up_data = up_res.json()
         self.assertIn("url", up_data)
+
+        # Simulate container disk wipe (e.g. Render restart) and confirm image still serves 200 from MongoDB
+        rel_path = up_data["url"].replace("/media/", "", 1)
+        disk_cache = Path(settings.MEDIA_ROOT) / rel_path
+        if disk_cache.exists():
+            disk_cache.unlink()
+        served_res = self.client.get(up_data["url"])
+        self.assertEqual(served_res.status_code, 200)
+        self.assertEqual(served_res["Content-Type"], "image/png")
 
         # Test valid SVG upload succeeds and malicious SVG is rejected
         svg_ok = SimpleUploadedFile(
@@ -156,6 +168,7 @@ class GlovusPlatformTests(SimpleTestCase):
         svg_res = self.client.post("/api/admin/upload/", {"file": svg_ok, "folder": "certifications"})
         self.assertEqual(svg_res.status_code, 201)
         self.assertEqual(svg_res.json()["format"], "svg")
+        media_files_col().delete_many({"public_id": svg_res.json()["public_id"]})
 
         svg_bad = SimpleUploadedFile(
             "bad.svg",
